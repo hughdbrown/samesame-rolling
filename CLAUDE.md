@@ -37,15 +37,15 @@ The application follows a pipeline architecture:
 
 1. **CLI Parsing** (`cli.rs`) → Parse arguments with clap derive macros
 2. **File Discovery** (`discovery.rs`) → Find files via explicit paths or glob patterns
-3. **File Processing** (`file.rs`) → Read files, normalize lines, compute BLAKE3 hashes
-4. **Duplicate Detection** (`rolling_hash.rs`) → Buzhash rolling hash to find duplicate regions
+3. **File Processing** (`file.rs`) → Read files, normalize lines, compute xxh3 line hashes
+4. **Duplicate Detection** (`rolling_hash.rs`) → Polynomial rolling hash to find duplicate regions
 5. **Output Formatting** (`output.rs`) → Render results as text or JSON
 
 ### Key Data Flow
 
 ```
 Files → FileDescription (path + line hashes + line content)
-     → find_duplicates() computes Buzhash rolling hashes over sliding windows
+     → find_duplicates() computes polynomial rolling hashes over sliding windows
      → Groups blocks by hash (O(1) lookup), extracts match pairs
      → Merges consecutive runs into extended regions
      → Consolidates pairwise regions into multi-file DuplicateGroups
@@ -54,21 +54,24 @@ Files → FileDescription (path + line hashes + line content)
 
 ### Core Types
 
-- `FileDescription`: Holds file path, per-line BLAKE3 hashes, and original line content
+- `FileDescription`: Holds file path and per-line xxh3 hashes (line content is re-read on demand)
 - `FileRegistry`: Maps file paths to compact sequential numbers and back
 - `BlockDescriptor`: A rolling hash window (hash, file_num, start, end)
 - `DuplicateGroup`: A group of file locations sharing duplicated code
 
 ### Rolling Hash Algorithm (`rolling_hash.rs`)
 
-1. Compute Buzhash over windows of `min_match` consecutive line hashes
+1. Compute a polynomial rolling hash over windows of `min_match` consecutive line hashes
 2. Group all blocks by hash — entries with 2+ blocks are potential duplicates
 3. Extract pairwise matches grouped by (file_a, file_b, offset)
 4. Merge consecutive match positions into extended regions
 5. Consolidate pairwise regions into multi-file groups using union-find
 
-Buzhash uses position-dependent bit rotations (`rotate_left`) combined with
-XOR, making it order-sensitive: permuted lines produce different hashes.
+The window hash is `sum(h[i] * BASE^(k-1-i))` over the wrapping `u64` ring.
+`BASE` is odd, so its order modulo 2^64 is 2^62 and every position in a window
+carries a distinct weight: permuted lines produce different hashes at any
+window size. (An earlier Buzhash implementation used `rotate_left`, whose
+period is 64, and silently mis-reported permuted text for `min_match > 64`.)
 
 ### Parallelism
 
@@ -98,3 +101,7 @@ Uses `rayon` for parallel file reading/hashing. The rolling hash pipeline runs s
 - Lines are trimmed before hashing but original indentation is preserved in output
 - Non-UTF-8 bytes use lossy conversion
 - Hash-only comparison (no content verification for hash collisions)
+
+<!-- okf-rs:begin -->
+@AGENTS.md
+<!-- okf-rs:end -->

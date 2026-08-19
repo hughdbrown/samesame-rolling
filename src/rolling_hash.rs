@@ -1,11 +1,19 @@
 //! Rolling hash duplicate detection algorithm.
 //!
-//! Computes Buzhash rolling fingerprints over windows of `min_match` consecutive
-//! lines and uses a hash table for O(1) duplicate block lookup.
+//! Computes polynomial rolling fingerprints over windows of `min_match`
+//! consecutive lines and uses a hash table for O(1) duplicate block lookup.
 //!
-//! Buzhash uses position-dependent bit rotations (`rotate_left`) combined with
-//! XOR, making it order-sensitive: permuted lines produce different hashes.
-//! This eliminates the false positives that plain XOR produces for reordered code.
+//! The window hash is `H = sum(h[i] * BASE^(k-1-i))` over the wrapping `u64`
+//! ring, where `h` are the per-line hashes and `k` is `min_match`. Because
+//! `BASE` is odd, its multiplicative order modulo 2^64 is 2^62, so distinct
+//! positions within a window always carry distinct weights: permuting lines
+//! changes the hash for every window size. This eliminates the false positives
+//! that plain XOR produces for reordered code.
+//!
+//! An earlier implementation used Buzhash (`rotate_left` plus XOR). Rotation of
+//! a `u64` has period 64, so positions `i` and `i + 64` contributed identically
+//! and any `min_match > 64` silently reported permuted text as duplicate. The
+//! polynomial form has no such period.
 
 use std::path::{Path, PathBuf};
 
@@ -68,7 +76,7 @@ impl FileRegistry {
 /// A rolling hash block descriptor identifying a window of consecutive lines.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct BlockDescriptor {
-    /// Buzhash of per-line hashes for this window (order-dependent).
+    /// Polynomial hash of the per-line hashes in this window (order-dependent).
     pub(crate) hash: u64,
     /// File number from the FileRegistry.
     pub(crate) file_num: u32,
@@ -78,54 +86,67 @@ pub(crate) struct BlockDescriptor {
     pub(crate) end: u32,
 }
 
-/// Computes Buzhash rolling hash blocks over a sliding window of `min_match` lines.
+/// Odd multiplier for the polynomial window hash.
 ///
-/// Buzhash uses position-dependent bit rotations so that permuted lines
-/// produce different hashes (unlike plain XOR). Returns one `BlockDescriptor`
-/// per window position. If the file has fewer than `min_match` lines,
-/// returns an empty Vec.
+/// Odd values are units modulo 2^64; this one (the 64-bit golden-ratio
+/// constant) has multiplicative order 2^62, far beyond any window size, so
+/// no two positions in a window ever share a weight.
+const HASH_BASE: u64 = 0x9E37_79B9_7F4A_7C15;
+
+/// Computes the polynomial window hash of `window` directly, without rolling.
+fn window_hash(window: &[u64]) -> u64 {
+    window
+        .iter()
+        .fold(0u64, |acc, &h| acc.wrapping_mul(HASH_BASE).wrapping_add(h))
+}
+
+/// Computes rolling hash blocks over a sliding window of `min_match` lines.
+///
+/// Returns one `BlockDescriptor` per window position, each holding the
+/// polynomial hash of its window. Permuted lines produce different hashes for
+/// every window size. If the file has fewer than `min_match` lines, or
+/// `min_match` is 0, returns an empty Vec.
 pub(crate) fn compute_rolling_hashes(
     hashes: &[u64],
     file_num: usize,
     min_match: usize,
 ) -> Vec<BlockDescriptor> {
-    let n: usize = hashes.len();
+    let n = hashes.len();
     if n < min_match || min_match == 0 {
         return Vec::new();
     }
 
-    let num_blocks: usize = n - min_match + 1;
+    let num_blocks = n - min_match + 1;
     let mut blocks: Vec<BlockDescriptor> = Vec::with_capacity(num_blocks);
 
-    // Compute the first window's Buzhash:
-    // H = rot^(k-1)(h[0]) ^ rot^(k-2)(h[1]) ^ ... ^ rot^0(h[k-1])
-    let mut current_hash: u64 = 0;
-    for (i, &hash) in hashes[..min_match].iter().enumerate() {
-        current_hash ^= hash.rotate_left((min_match - 1 - i) as u32);
-    }
+    // Weight of the line leaving the window: BASE^(min_match - 1).
+    let leading_weight = (1..min_match).fold(1u64, |acc, _| acc.wrapping_mul(HASH_BASE));
 
-    let file_num_u32: u32 = file_num as u32;
-    let min_match_u32: u32 = min_match as u32;
+    let mut current_hash = window_hash(&hashes[..min_match]);
+
+    let file_num = u32::try_from(file_num).expect("file count exceeds u32::MAX");
+    let min_match_u32 = u32::try_from(min_match).expect("min_match exceeds u32::MAX");
 
     blocks.push(BlockDescriptor {
         hash: current_hash,
-        file_num: file_num_u32,
+        file_num,
         start: 0,
         end: min_match_u32,
     });
 
-    // Slide the window using Buzhash update:
-    // H_new = rot(H) ^ rot^k(h_out) ^ h_in
+    // Slide the window: drop the outgoing line's weighted contribution, shift
+    // every remaining weight up by one power of BASE, then add the new line.
     for i in 1..num_blocks {
-        current_hash = current_hash.rotate_left(1)
-            ^ hashes[i - 1].rotate_left(min_match as u32)
-            ^ hashes[i + min_match - 1];
-        let i_u32: u32 = i as u32;
+        current_hash = current_hash
+            .wrapping_sub(hashes[i - 1].wrapping_mul(leading_weight))
+            .wrapping_mul(HASH_BASE)
+            .wrapping_add(hashes[i + min_match - 1]);
+        let start = u32::try_from(i).expect("line count exceeds u32::MAX");
         blocks.push(BlockDescriptor {
             hash: current_hash,
-            file_num: file_num_u32,
-            start: i_u32,
-            end: i_u32 + min_match_u32,
+            file_num,
+            start,
+            end: start + min_match_u32,
         });
     }
 
@@ -144,10 +165,10 @@ pub struct DuplicateGroup {
     pub content: Option<Vec<String>>,
 }
 
-/// Key for grouping blocks by Buzhash value.
+/// Key for grouping blocks by window hash value.
 ///
-/// Since Buzhash is order-dependent (uses position-based bit rotations),
-/// the hash alone is sufficient to identify matching windows.
+/// Since the window hash is order-dependent, the hash alone is sufficient
+/// to identify matching windows.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct BlockGroupKey {
     hash: u64,
@@ -536,25 +557,29 @@ mod tests {
         let hashes: Vec<u64> = vec![1, 2, 3, 4, 5];
         let blocks = compute_rolling_hashes(&hashes, 0, 5);
         assert_eq!(blocks.len(), 1);
-        // Buzhash: rot^4(1) ^ rot^3(2) ^ rot^2(3) ^ rot^1(4) ^ rot^0(5)
-        let expected: u64 = 1u64.rotate_left(4)
-            ^ 2u64.rotate_left(3)
-            ^ 3u64.rotate_left(2)
-            ^ 4u64.rotate_left(1)
-            ^ 5;
+        // H = 1*BASE^4 + 2*BASE^3 + 3*BASE^2 + 4*BASE + 5
+        let b2 = HASH_BASE.wrapping_mul(HASH_BASE);
+        let b3 = b2.wrapping_mul(HASH_BASE);
+        let b4 = b3.wrapping_mul(HASH_BASE);
+        let expected = b4
+            .wrapping_add(2u64.wrapping_mul(b3))
+            .wrapping_add(3u64.wrapping_mul(b2))
+            .wrapping_add(4u64.wrapping_mul(HASH_BASE))
+            .wrapping_add(5);
         assert_eq!(blocks[0].hash, expected);
         assert_eq!(blocks[0].file_num, 0);
         assert_eq!(blocks[0].start, 0);
         assert_eq!(blocks[0].end, 5);
     }
 
-    /// Computes the expected Buzhash for a window of hashes.
-    fn expected_buzhash(window: &[u64]) -> u64 {
-        let k: usize = window.len();
-        window
-            .iter()
-            .enumerate()
-            .fold(0u64, |acc, (i, &h)| acc ^ h.rotate_left((k - 1 - i) as u32))
+    /// Independently computes the expected window hash as an explicit weighted
+    /// sum, rather than reusing the fold in `window_hash` or the rolling update.
+    fn expected_window_hash(window: &[u64]) -> u64 {
+        let k = window.len();
+        window.iter().enumerate().fold(0u64, |acc, (i, &h)| {
+            let weight = (0..k - 1 - i).fold(1u64, |w, _| w.wrapping_mul(HASH_BASE));
+            acc.wrapping_add(h.wrapping_mul(weight))
+        })
     }
 
     #[test]
@@ -562,10 +587,10 @@ mod tests {
         let hashes: Vec<u64> = vec![10, 20, 30, 40, 50, 60, 70, 80];
         let blocks = compute_rolling_hashes(&hashes, 0, 5);
         assert_eq!(blocks.len(), 4); // 8 - 5 + 1 = 4
-        assert_eq!(blocks[0].hash, expected_buzhash(&[10, 20, 30, 40, 50]));
-        assert_eq!(blocks[1].hash, expected_buzhash(&[20, 30, 40, 50, 60]));
-        assert_eq!(blocks[2].hash, expected_buzhash(&[30, 40, 50, 60, 70]));
-        assert_eq!(blocks[3].hash, expected_buzhash(&[40, 50, 60, 70, 80]));
+        assert_eq!(blocks[0].hash, expected_window_hash(&[10, 20, 30, 40, 50]));
+        assert_eq!(blocks[1].hash, expected_window_hash(&[20, 30, 40, 50, 60]));
+        assert_eq!(blocks[2].hash, expected_window_hash(&[30, 40, 50, 60, 70]));
+        assert_eq!(blocks[3].hash, expected_window_hash(&[40, 50, 60, 70, 80]));
         assert_eq!(blocks[0].start, 0);
         assert_eq!(blocks[1].start, 1);
         assert_eq!(blocks[2].start, 2);
@@ -585,9 +610,9 @@ mod tests {
         let min_match: usize = 5;
         let blocks = compute_rolling_hashes(&hashes, 0, min_match);
 
-        // Verify each block's hash equals manual Buzhash of the window
+        // Verify each rolled hash equals the directly-computed window hash
         for block in &blocks {
-            let expected: u64 = expected_buzhash(&hashes[block.start as usize..block.end as usize]);
+            let expected = expected_window_hash(&hashes[block.start as usize..block.end as usize]);
             assert_eq!(
                 block.hash, expected,
                 "Block at start={} has wrong hash",
@@ -763,10 +788,11 @@ mod tests {
         let f2 = make_file_desc("b.rs", vec![10, 20, 30, 300, 400]);
         let files = vec![f1, f2];
 
-        // Verify the block hashes are actually different (Buzhash is order-dependent,
-        // so differing values at the same positions always produce different hashes)
-        let hash1: u64 = expected_buzhash(&[10, 20, 30, 100, 200]);
-        let hash2: u64 = expected_buzhash(&[10, 20, 30, 300, 400]);
+        // Verify the block hashes are actually different (the window hash is
+        // order-dependent, so differing values at the same positions always
+        // produce different hashes)
+        let hash1 = expected_window_hash(&[10, 20, 30, 100, 200]);
+        let hash2 = expected_window_hash(&[10, 20, 30, 300, 400]);
         assert_ne!(hash1, hash2, "Test setup: block hashes must differ");
 
         let (_reg, groups) = find_duplicates(&files, 5);
@@ -1062,7 +1088,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&hashes, 0, 5));
 
         let groups = group_blocks(all_blocks);
-        // The block Buzhash(10,20,30,40,50) appears at positions 0 and 6
+        // The window hash of (10,20,30,40,50) appears at positions 0 and 6
         assert!(!groups.is_empty());
         let matching_group = groups
             .values()
@@ -1071,7 +1097,7 @@ mod tests {
     }
 
     #[test]
-    fn test_buzhash_order_dependent() {
+    fn test_window_hash_order_dependent() {
         // Permuted lines must produce DIFFERENT hashes (unlike XOR)
         let original: Vec<u64> = vec![10, 20, 30, 40, 50];
         let permuted: Vec<u64> = vec![30, 10, 20, 40, 50];
@@ -1083,7 +1109,7 @@ mod tests {
         assert_eq!(blocks_perm.len(), 1);
         assert_ne!(
             blocks_orig[0].hash, blocks_perm[0].hash,
-            "Buzhash must distinguish permuted sequences"
+            "the window hash must distinguish permuted sequences"
         );
 
         // Group them: should produce NO groups (hashes differ)
@@ -1095,5 +1121,52 @@ mod tests {
             groups.is_empty(),
             "Permuted lines should not be grouped as duplicates"
         );
+    }
+
+    #[test]
+    fn test_window_hash_order_dependent_beyond_64_lines() {
+        // Regression: the previous Buzhash used `rotate_left`, whose period on a
+        // u64 is 64, so positions i and i + 64 carried identical weight. Any
+        // min_match > 64 then reported text permuted at that distance as an
+        // exact duplicate. Swap the ends of a 65-line window.
+        let original: Vec<u64> = (1..=65).collect();
+        let mut permuted = original.clone();
+        permuted.swap(0, 64);
+
+        let blocks_orig = compute_rolling_hashes(&original, 0, 65);
+        let blocks_perm = compute_rolling_hashes(&permuted, 1, 65);
+        assert_eq!(blocks_orig.len(), 1);
+        assert_eq!(blocks_perm.len(), 1);
+        assert_ne!(
+            blocks_orig[0].hash, blocks_perm[0].hash,
+            "lines 64 apart must not carry the same weight"
+        );
+
+        let f1 = make_file_desc("a.rs", original);
+        let f2 = make_file_desc("b.rs", permuted);
+        let (_reg, groups) = find_duplicates(&[f1, f2], 65);
+        assert!(groups.is_empty(), "permuted files are not duplicates");
+    }
+
+    #[test]
+    fn test_rolling_update_matches_direct_hash_for_large_windows() {
+        // The rolling update must agree with the direct computation at window
+        // sizes on both sides of the old 64-line rotation period.
+        let hashes: Vec<u64> = (0..200u64)
+            .map(|i| i.wrapping_mul(0x1234_5678_9ABC))
+            .collect();
+        for min_match in [63, 64, 65, 128, 129] {
+            let blocks = compute_rolling_hashes(&hashes, 0, min_match);
+            assert_eq!(blocks.len(), hashes.len() - min_match + 1);
+            for block in &blocks {
+                let window = &hashes[block.start as usize..block.end as usize];
+                assert_eq!(
+                    block.hash,
+                    expected_window_hash(window),
+                    "rolled hash diverged at min_match={min_match}, start={}",
+                    block.start
+                );
+            }
+        }
     }
 }

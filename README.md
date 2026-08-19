@@ -22,14 +22,16 @@ The pipeline is a hash-and-compare in five steps:
    `u64`. From this point on, files are vectors of integers.
 
 3. **Roll a window of `min_match` lines.** For every starting offset in every
-   file, the tool computes a **Buzhash** over the next `min_match` line hashes.
-   Buzhash combines per-line hashes with position-dependent bit rotations
-   (`rotate_left`) and XOR. Position dependence matters: permuted lines produce
-   a different window hash, so swapped blocks aren't reported as identical.
-   Rolling means each window costs O(1) to compute from the previous one — the
-   whole pass is linear in total lines.
+   file, the tool computes a **polynomial rolling hash** over the next
+   `min_match` line hashes: `H = sum(h[i] * BASE^(k-1-i))` in wrapping `u64`
+   arithmetic. `BASE` is odd, so each position in the window carries a distinct
+   weight. Position dependence matters: permuted lines produce a different
+   window hash, so swapped blocks aren't reported as identical — and unlike a
+   rotation-based Buzhash, that holds for every window size, not just those
+   under 64 lines. Rolling means each window costs O(1) to compute from the
+   previous one — the whole pass is linear in total lines.
 
-4. **Group by hash.** All windows are bucketed by their Buzhash key in a single
+4. **Group by hash.** All windows are bucketed by their window-hash key in a single
    `FxHashMap`. Any bucket with two or more entries is a candidate duplicate.
    Pairs sharing the same `(file_a, file_b, offset)` are then walked forward and
    merged into the longest run that stays in lockstep, so a 40-line duplicate
