@@ -155,15 +155,6 @@ pub struct DuplicateGroup {
     pub content: Option<Vec<String>>,
 }
 
-/// Key for grouping blocks by window hash value.
-///
-/// Since the window hash is order-dependent, the hash alone is sufficient
-/// to identify matching windows.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct BlockGroupKey {
-    hash: u64,
-}
-
 /// Largest number of identical windows a single hash may carry before the
 /// whole group is discarded.
 ///
@@ -177,17 +168,16 @@ pub const MAX_BLOCKS_PER_HASH: usize = 256;
 
 /// Groups block descriptors by window hash, keeping only groups with 2+ entries.
 ///
-/// Returns the map from `BlockGroupKey` to the block descriptors sharing that
-/// key, and the number of groups discarded for exceeding
+/// Returns the map from window hash to the block descriptors sharing it, and
+/// the number of groups discarded for exceeding
 /// `MAX_BLOCKS_PER_HASH`. Single-entry groups (no duplicates) are filtered out.
 pub(crate) fn group_blocks(
     blocks: Vec<BlockDescriptor>,
-) -> (FxHashMap<BlockGroupKey, Vec<BlockDescriptor>>, usize) {
-    let mut groups: FxHashMap<BlockGroupKey, Vec<BlockDescriptor>> =
+) -> (FxHashMap<u64, Vec<BlockDescriptor>>, usize) {
+    let mut groups: FxHashMap<u64, Vec<BlockDescriptor>> =
         FxHashMap::with_capacity_and_hasher(blocks.len(), FxBuildHasher::default());
     for block in blocks {
-        let key = BlockGroupKey { hash: block.hash };
-        groups.entry(key).or_default().push(block);
+        groups.entry(block.hash).or_default().push(block);
     }
 
     let mut skipped = 0usize;
@@ -218,7 +208,7 @@ struct MatchPairKey {
 /// locations. Each pair is keyed by the two file numbers and their relative
 /// offset (start_b - start_a). The value is a list of start positions in file_a.
 fn extract_match_pairs(
-    groups: &FxHashMap<BlockGroupKey, Vec<BlockDescriptor>>,
+    groups: &FxHashMap<u64, Vec<BlockDescriptor>>,
 ) -> FxHashMap<MatchPairKey, Vec<usize>> {
     let mut pairs: FxHashMap<MatchPairKey, Vec<usize>> =
         FxHashMap::with_capacity_and_hasher(groups.len(), Default::default());
