@@ -13,15 +13,3 @@ pub struct FileDescription {
     /// Hash of each line (after normalization).
     pub hashes: Vec<u64>,
 }
-
-impl FileDescription {
-    /// Returns the number of lines in the file.
-    pub fn len(&self) -> usize {
-        self.hashes.len()
-    }
-
-    /// Returns true if the file has no lines.
-    pub fn is_empty(&self) -> bool {
-        self.hashes.is_empty()
-    }
-}

@@ -1,10 +1,15 @@
 //! Tests for file reading, normalization, and hashing.
 
 use samesame::error::{Result, SameError};
-use samesame::file::{hash_line, is_binary_file, read_file, read_file_if_text, read_lines};
+use samesame::file::{hash_line, read_file_if_text, read_lines};
 use std::io::Write;
 use std::path::Path;
 use tempfile::NamedTempFile;
+
+/// Reads a file that is expected to be non-empty text.
+fn read_text(path: &Path) -> Result<samesame::types::FileDescription> {
+    Ok(read_file_if_text(path)?.expect("expected a non-empty text file"))
+}
 
 #[test]
 fn test_hash_line_consistency() {
@@ -33,26 +38,25 @@ fn test_hash_line_whitespace_matters() {
     let hash1 = hash_line("hello");
     let hash2 = hash_line(" hello");
     let hash3 = hash_line("hello ");
-    // After normalization in read_file, these would be same,
+    // Lines are trimmed before hashing when a file is read,
     // but hash_line itself doesn't normalize
     assert_ne!(hash1, hash2);
     assert_ne!(hash1, hash3);
 }
 
 #[test]
-fn test_read_file() -> Result<()> {
+fn test_read_trims_lines_for_hashing() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     writeln!(temp, "  line one  ").unwrap();
     writeln!(temp, "line two").unwrap();
     writeln!(temp, "   line three   ").unwrap();
 
-    let desc = read_file(temp.path())?;
+    let desc = read_text(temp.path())?;
 
     assert_eq!(desc.hashes.len(), 3);
 
     // Hashes are computed from trimmed lines.
-    let hash_trimmed = hash_line("line one");
-    assert_eq!(desc.hashes[0], hash_trimmed);
+    assert_eq!(desc.hashes[0], hash_line("line one"));
 
     // Original line content is recoverable via read_lines (preserves indentation).
     let lines = read_lines(temp.path())?;
@@ -62,22 +66,11 @@ fn test_read_file() -> Result<()> {
 }
 
 #[test]
-fn test_read_file_empty() -> Result<()> {
-    let temp = NamedTempFile::new().unwrap();
-    // Don't write anything
-
-    let desc = read_file(temp.path())?;
-    assert!(desc.hashes.is_empty());
-
-    Ok(())
-}
-
-#[test]
-fn test_read_file_single_line() -> Result<()> {
+fn test_read_single_line_without_trailing_newline() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     write!(temp, "single line no newline").unwrap();
 
-    let desc = read_file(temp.path())?;
+    let desc = read_text(temp.path())?;
     assert_eq!(desc.hashes.len(), 1);
     assert_eq!(read_lines(temp.path())?, vec!["single line no newline"]);
 
@@ -85,78 +78,30 @@ fn test_read_file_single_line() -> Result<()> {
 }
 
 #[test]
-fn test_read_file_preserves_filename() -> Result<()> {
-    let temp = NamedTempFile::new().unwrap();
-    let desc = read_file(temp.path())?;
+fn test_read_preserves_filename() -> Result<()> {
+    let mut temp = NamedTempFile::new().unwrap();
+    writeln!(temp, "content").unwrap();
+
+    let desc = read_text(temp.path())?;
     assert_eq!(desc.filename, temp.path());
 
     Ok(())
 }
 
 #[test]
-fn test_read_file_nonexistent() {
-    let result = read_file(Path::new("/nonexistent/path/file.rs"));
-    assert!(result.is_err());
-    if let Err(SameError::FileRead { path, .. }) = result {
-        assert_eq!(path, Path::new("/nonexistent/path/file.rs"));
-    } else {
-        panic!("Expected FileRead error");
-    }
-}
-
-#[test]
-fn test_read_file_hashes_match_for_same_content() -> Result<()> {
+fn test_read_hashes_match_for_same_content() -> Result<()> {
     let mut temp1 = NamedTempFile::new().unwrap();
     let mut temp2 = NamedTempFile::new().unwrap();
 
     writeln!(temp1, "same content").unwrap();
     writeln!(temp2, "same content").unwrap();
 
-    let desc1 = read_file(temp1.path())?;
-    let desc2 = read_file(temp2.path())?;
-
-    assert_eq!(desc1.hashes, desc2.hashes);
-
-    Ok(())
-}
-
-#[test]
-fn test_is_binary_file() -> Result<()> {
-    // Create a text file
-    let mut text_file = NamedTempFile::new().unwrap();
-    writeln!(text_file, "Hello, world!").unwrap();
-    assert!(!is_binary_file(text_file.path())?);
-
-    // Create a binary file
-    let mut binary_file = NamedTempFile::new().unwrap();
-    binary_file.write_all(&[0x00, 0x01, 0x02]).unwrap();
-    assert!(is_binary_file(binary_file.path())?);
+    assert_eq!(
+        read_text(temp1.path())?.hashes,
+        read_text(temp2.path())?.hashes
+    );
 
     Ok(())
-}
-
-#[test]
-fn test_is_binary_file_empty() -> Result<()> {
-    let temp = NamedTempFile::new().unwrap();
-    // Empty file is not binary
-    assert!(!is_binary_file(temp.path())?);
-
-    Ok(())
-}
-
-#[test]
-fn test_is_binary_file_null_in_middle() -> Result<()> {
-    let mut temp = NamedTempFile::new().unwrap();
-    temp.write_all(b"text\x00more text").unwrap();
-    assert!(is_binary_file(temp.path())?);
-
-    Ok(())
-}
-
-#[test]
-fn test_is_binary_file_nonexistent() {
-    let result = is_binary_file(Path::new("/nonexistent/path"));
-    assert!(result.is_err());
 }
 
 #[test]
@@ -166,9 +111,7 @@ fn test_read_file_if_text_normal() -> Result<()> {
 
     let result = read_file_if_text(temp.path())?;
     assert!(result.is_some());
-
-    let desc = result.unwrap();
-    assert_eq!(desc.hashes.len(), 1);
+    assert_eq!(result.unwrap().hashes.len(), 1);
 
     Ok(())
 }
@@ -178,8 +121,29 @@ fn test_read_file_if_text_binary_returns_none() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     temp.write_all(&[0x00, 0x01, 0x02]).unwrap();
 
-    let result = read_file_if_text(temp.path())?;
-    assert!(result.is_none());
+    assert!(read_file_if_text(temp.path())?.is_none());
+
+    Ok(())
+}
+
+#[test]
+fn test_read_file_if_text_null_in_middle_returns_none() -> Result<()> {
+    let mut temp = NamedTempFile::new().unwrap();
+    temp.write_all(b"text\x00more text").unwrap();
+
+    assert!(read_file_if_text(temp.path())?.is_none());
+
+    Ok(())
+}
+
+#[test]
+fn test_read_file_if_text_null_past_check_window_is_text() -> Result<()> {
+    // Only the first 8KB is scanned, so a null byte after that is not detected.
+    let mut temp = NamedTempFile::new().unwrap();
+    temp.write_all(&b"a\n".repeat(8192)).unwrap();
+    temp.write_all(b"\x00\n").unwrap();
+
+    assert!(read_file_if_text(temp.path())?.is_some());
 
     Ok(())
 }
@@ -189,27 +153,40 @@ fn test_read_file_if_text_empty_returns_none() -> Result<()> {
     let temp = NamedTempFile::new().unwrap();
     // Empty file
 
-    let result = read_file_if_text(temp.path())?;
-    assert!(result.is_none());
+    assert!(read_file_if_text(temp.path())?.is_none());
 
     Ok(())
 }
 
 #[test]
-fn test_read_file_if_text_nonexistent() {
-    let result = read_file_if_text(Path::new("/nonexistent/path"));
-    assert!(result.is_err());
+fn test_read_file_if_text_nonexistent_reports_path() {
+    let missing = Path::new("/nonexistent/path/file.rs");
+    let result = read_file_if_text(missing);
+
+    match result {
+        Err(SameError::FileRead { path, .. }) => assert_eq!(path, missing),
+        other => panic!("expected FileRead error, got {other:?}"),
+    }
 }
 
 #[test]
-fn test_read_file_with_tabs() -> Result<()> {
+fn test_read_lines_nonexistent_reports_path() {
+    let missing = Path::new("/nonexistent/path/file.rs");
+
+    match read_lines(missing) {
+        Err(SameError::FileRead { path, .. }) => assert_eq!(path, missing),
+        other => panic!("expected FileRead error, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_read_with_tabs() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     writeln!(temp, "\t\tindented with tabs\t\t").unwrap();
 
-    let desc = read_file(temp.path())?;
+    let desc = read_text(temp.path())?;
     // Hash is computed from the trimmed line.
-    let expected_hash = hash_line("indented with tabs");
-    assert_eq!(desc.hashes[0], expected_hash);
+    assert_eq!(desc.hashes[0], hash_line("indented with tabs"));
     // Lines fetched via read_lines preserve original tabs.
     assert_eq!(read_lines(temp.path())?[0], "\t\tindented with tabs\t\t");
 
@@ -217,13 +194,13 @@ fn test_read_file_with_tabs() -> Result<()> {
 }
 
 #[test]
-fn test_read_file_blank_lines() -> Result<()> {
+fn test_read_blank_lines() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     writeln!(temp, "line 1").unwrap();
     writeln!(temp, "").unwrap();
     writeln!(temp, "line 3").unwrap();
 
-    let desc = read_file(temp.path())?;
+    let desc = read_text(temp.path())?;
     assert_eq!(desc.hashes.len(), 3);
     assert_eq!(read_lines(temp.path())?, vec!["line 1", "", "line 3"]);
 
@@ -231,11 +208,11 @@ fn test_read_file_blank_lines() -> Result<()> {
 }
 
 #[test]
-fn test_read_file_unicode() -> Result<()> {
+fn test_read_unicode() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     writeln!(temp, "Hello 世界 🌍").unwrap();
 
-    let desc = read_file(temp.path())?;
+    let desc = read_text(temp.path())?;
     assert_eq!(desc.hashes.len(), 1);
     assert_eq!(read_lines(temp.path())?[0], "Hello 世界 🌍");
 

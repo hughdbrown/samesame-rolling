@@ -61,16 +61,6 @@ impl FileRegistry {
     pub fn get_path(&self, file_num: usize) -> &Path {
         &self.num_to_name[file_num]
     }
-
-    /// Returns the number of registered files.
-    pub fn len(&self) -> usize {
-        self.num_to_name.len()
-    }
-
-    /// Returns true if no files are registered.
-    pub fn is_empty(&self) -> bool {
-        self.num_to_name.is_empty()
-    }
 }
 
 /// A rolling hash block descriptor identifying a window of consecutive lines.
@@ -211,49 +201,6 @@ pub(crate) fn group_blocks(
     });
 
     (groups, skipped)
-}
-
-/// Converts hash groups into basic `DuplicateGroup` values (no merging).
-///
-/// Each hash group with 2+ entries becomes one `DuplicateGroup` with
-/// `min_match` lines. Groups are sorted by line count descending, then
-/// by first location for deterministic output.
-#[cfg(test)]
-pub(crate) fn blocks_to_duplicate_groups(
-    groups: &FxHashMap<BlockGroupKey, Vec<BlockDescriptor>>,
-    registry: &FileRegistry,
-    min_match: usize,
-) -> Vec<DuplicateGroup> {
-    let mut result: Vec<DuplicateGroup> = groups
-        .values()
-        .map(|blocks| {
-            let mut locations: Vec<(PathBuf, usize, usize)> = blocks
-                .iter()
-                .map(|b| {
-                    (
-                        registry.get_path(b.file_num as usize).to_path_buf(),
-                        b.start as usize,
-                        b.end as usize,
-                    )
-                })
-                .collect();
-            locations.sort();
-
-            DuplicateGroup {
-                line_count: min_match,
-                locations,
-                content: None,
-            }
-        })
-        .collect();
-
-    result.sort_by(|a, b| {
-        b.line_count
-            .cmp(&a.line_count)
-            .then_with(|| a.locations.cmp(&b.locations))
-    });
-
-    result
 }
 
 /// Key identifying a pair of files at a particular alignment offset.
@@ -570,19 +517,9 @@ mod tests {
         let first = reg.register(PathBuf::from("a.rs"));
         let second = reg.register(PathBuf::from("a.rs"));
         assert_eq!(first, second);
-        assert_eq!(reg.len(), 1);
-    }
 
-    #[test]
-    fn test_file_registry_len() {
-        let mut reg = FileRegistry::new();
-        assert_eq!(reg.len(), 0);
-        reg.register(PathBuf::from("a.rs"));
-        assert_eq!(reg.len(), 1);
-        reg.register(PathBuf::from("b.rs"));
-        assert_eq!(reg.len(), 2);
-        reg.register(PathBuf::from("a.rs")); // duplicate
-        assert_eq!(reg.len(), 2);
+        // Re-registering must not consume a new number.
+        assert_eq!(reg.register(PathBuf::from("b.rs")), first + 1);
     }
 
     #[test]
@@ -761,59 +698,6 @@ mod tests {
         assert_eq!(groups.len(), 2);
     }
 
-    #[test]
-    fn test_basic_duplicate_groups() {
-        let shared: Vec<u64> = vec![10, 20, 30, 40, 50];
-        let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
-        all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));
-        all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));
-
-        let mut reg = FileRegistry::new();
-        reg.register(PathBuf::from("a.rs"));
-        reg.register(PathBuf::from("b.rs"));
-
-        let (groups, _skipped) = group_blocks(all_blocks);
-        let dup_groups = blocks_to_duplicate_groups(&groups, &reg, 5);
-        assert_eq!(dup_groups.len(), 1);
-        assert_eq!(dup_groups[0].line_count, 5);
-        assert_eq!(dup_groups[0].locations.len(), 2);
-        // Locations should be sorted: a.rs before b.rs
-        assert_eq!(dup_groups[0].locations[0].0, PathBuf::from("a.rs"));
-        assert_eq!(dup_groups[0].locations[1].0, PathBuf::from("b.rs"));
-    }
-
-    #[test]
-    fn test_basic_duplicate_groups_sorted() {
-        // Create two distinct shared blocks with different hash values
-        let shared_a: Vec<u64> = vec![10, 20, 30, 40, 50];
-        let shared_b: Vec<u64> = vec![60, 70, 80, 90, 100];
-        let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
-        all_blocks.extend(compute_rolling_hashes(&shared_a, 0, 5));
-        all_blocks.extend(compute_rolling_hashes(&shared_a, 1, 5));
-        all_blocks.extend(compute_rolling_hashes(&shared_b, 2, 5));
-        all_blocks.extend(compute_rolling_hashes(&shared_b, 3, 5));
-
-        let mut reg = FileRegistry::new();
-        reg.register(PathBuf::from("a.rs"));
-        reg.register(PathBuf::from("b.rs"));
-        reg.register(PathBuf::from("c.rs"));
-        reg.register(PathBuf::from("d.rs"));
-
-        let (groups, _skipped) = group_blocks(all_blocks);
-        let dup_groups = blocks_to_duplicate_groups(&groups, &reg, 5);
-        assert_eq!(dup_groups.len(), 2);
-        // Both have same line_count=5, so sorted by first location
-        assert!(dup_groups[0].locations[0] <= dup_groups[1].locations[0]);
-    }
-
-    #[test]
-    fn test_basic_duplicate_groups_empty() {
-        let groups: FxHashMap<BlockGroupKey, Vec<BlockDescriptor>> = FxHashMap::default();
-        let reg = FileRegistry::new();
-        let dup_groups = blocks_to_duplicate_groups(&groups, &reg, 5);
-        assert!(dup_groups.is_empty());
-    }
-
     fn make_file_desc(name: &str, hashes: Vec<u64>) -> FileDescription {
         FileDescription {
             filename: PathBuf::from(name),
@@ -831,6 +715,9 @@ mod tests {
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].line_count, 5);
         assert_eq!(groups[0].locations.len(), 2);
+        // Locations are sorted for deterministic output: a.rs before b.rs.
+        assert_eq!(groups[0].locations[0].0, PathBuf::from("a.rs"));
+        assert_eq!(groups[0].locations[1].0, PathBuf::from("b.rs"));
     }
 
     #[test]
