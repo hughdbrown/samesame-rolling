@@ -58,11 +58,14 @@ Files → FileDescription (path + line hashes + line content)
 - `FileRegistry`: Maps file paths to compact sequential numbers and back
 - `BlockDescriptor`: A rolling hash window (hash, file_num, start, end)
 - `DuplicateGroup`: A group of file locations sharing duplicated code
+- `DuplicateReport`: What `find_duplicates` returns — the groups plus the count
+  of over-common window hashes that were skipped
 
 ### Rolling Hash Algorithm (`rolling_hash.rs`)
 
 1. Compute a polynomial rolling hash over windows of `min_match` consecutive line hashes
-2. Group all blocks by hash — entries with 2+ blocks are potential duplicates
+2. Group all blocks by hash — entries with 2+ blocks are potential duplicates,
+   and buckets larger than `MAX_BLOCKS_PER_HASH` (256) are dropped and counted
 3. Extract pairwise matches grouped by (file_a, file_b, offset)
 4. Merge consecutive match positions into extended regions
 5. Consolidate pairwise regions into multi-file groups using union-find

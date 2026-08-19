@@ -106,10 +106,18 @@ fn run(args: &Args) -> Result<bool, SameError> {
     }
 
     // Find duplicates using rolling hash
-    let (_registry, mut groups) = find_duplicates(&files, args.min_match);
+    let report = find_duplicates(&files, args.min_match);
+    let mut groups = report.groups;
 
     if !args.quiet {
         eprintln!("Found {} duplicate groups", groups.len());
+        if report.skipped_common_windows > 0 {
+            eprintln!(
+                "Note: skipped {} over-common code windows (each repeated more than {} times)",
+                report.skipped_common_windows,
+                samesame::rolling_hash::MAX_BLOCKS_PER_HASH,
+            );
+        }
     }
 
     // Apply regex filter

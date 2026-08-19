@@ -37,6 +37,12 @@ The pipeline is a hash-and-compare in five steps:
    merged into the longest run that stays in lockstep, so a 40-line duplicate
    reports as one 40-line region rather than 33 overlapping 8-line windows.
 
+   Buckets holding more than 256 windows are dropped whole, and the count is
+   reported on stderr. Pair extraction is quadratic in bucket size, so a handful
+   of over-common boilerplate windows would otherwise dominate the entire run —
+   see **Speed** below. A window repeated 256+ times is boilerplate, not a
+   refactoring target.
+
 5. **Consolidate across files.** Pairwise regions covering the same span in
    three or more files are unioned (union-find on `(file, start, end)` keys)
    into a single multi-file `DuplicateGroup`.
@@ -68,6 +74,13 @@ Concrete changes that translate to wall-clock wins:
 - **Release profile.** `lto = true`, `codegen-units = 1`, `strip = true`,
   `panic = "abort"` — smaller binary, fewer indirect calls, slightly tighter
   inner loops.
+- **Bucket cap.** Pair extraction is `O(k²)` in the number of windows sharing a
+  hash. On a 4.07M-line, 14,262-file Rust corpus the uncapped pipeline generated
+  561M pairs — the two largest buckets alone held 27,062 and 17,068 windows.
+  Capping buckets at 256 windows cut that run from **38.4s to 2.32s** while
+  keeping 74,678 of 76,450 duplicate groups (97.7%); 35 of 1,190,921 duplicated
+  window hashes were dropped. A synthetic worst case — one 6-line block repeated
+  to fill a file — went from 11.6s at 96,000 lines to 0.01s at 384,000 lines.
 
 In practice this scales further than the original target: a 2.25M-line
 TypeScript repo of 11,767 files completes in ~1.2s wall-clock — see the

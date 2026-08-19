@@ -17,7 +17,7 @@
 
 use std::path::{Path, PathBuf};
 
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxBuildHasher, FxHashMap};
 
 use crate::types::FileDescription;
 
@@ -174,22 +174,43 @@ pub(crate) struct BlockGroupKey {
     hash: u64,
 }
 
-/// Groups block descriptors by composite key, keeping only groups with 2+ entries.
+/// Largest number of identical windows a single hash may carry before the
+/// whole group is discarded.
 ///
-/// Returns a map from `BlockGroupKey` to the list of block descriptors sharing
-/// that key. Single-entry groups (no duplicates) are filtered out.
+/// `extract_match_pairs` is quadratic in group size, so one over-common window
+/// dominates the entire run. On a 4M-line Rust corpus the uncapped pipeline
+/// generates 561M pairs, with the two largest groups (27,062 and 17,068
+/// windows of boilerplate) accounting for most of it. Capping at 256 cuts that
+/// to 5.5M pairs while discarding 35 of 1,190,921 duplicated window hashes —
+/// and a window repeated 256+ times is boilerplate, not a refactoring target.
+pub const MAX_BLOCKS_PER_HASH: usize = 256;
+
+/// Groups block descriptors by window hash, keeping only groups with 2+ entries.
+///
+/// Returns the map from `BlockGroupKey` to the block descriptors sharing that
+/// key, and the number of groups discarded for exceeding
+/// `MAX_BLOCKS_PER_HASH`. Single-entry groups (no duplicates) are filtered out.
 pub(crate) fn group_blocks(
     blocks: Vec<BlockDescriptor>,
-) -> FxHashMap<BlockGroupKey, Vec<BlockDescriptor>> {
+) -> (FxHashMap<BlockGroupKey, Vec<BlockDescriptor>>, usize) {
     let mut groups: FxHashMap<BlockGroupKey, Vec<BlockDescriptor>> =
-        FxHashMap::with_capacity_and_hasher(blocks.len(), Default::default());
+        FxHashMap::with_capacity_and_hasher(blocks.len(), FxBuildHasher::default());
     for block in blocks {
         let key = BlockGroupKey { hash: block.hash };
         groups.entry(key).or_default().push(block);
     }
-    // Keep only groups with 2+ entries (actual duplicates)
-    groups.retain(|_, v| v.len() >= 2);
-    groups
+
+    let mut skipped = 0usize;
+    // Keep groups with 2+ entries (actual duplicates) but drop over-common ones.
+    groups.retain(|_, v| {
+        if v.len() > MAX_BLOCKS_PER_HASH {
+            skipped += 1;
+            return false;
+        }
+        v.len() >= 2
+    });
+
+    (groups, skipped)
 }
 
 /// Converts hash groups into basic `DuplicateGroup` values (no merging).
@@ -346,23 +367,28 @@ fn merge_consecutive_runs(
     regions
 }
 
+/// Outcome of a duplicate-detection pass.
+#[derive(Debug)]
+pub struct DuplicateReport {
+    /// Duplicate groups, largest first.
+    pub groups: Vec<DuplicateGroup>,
+    /// Window hashes discarded for appearing more than `MAX_BLOCKS_PER_HASH`
+    /// times. Non-zero means some over-common boilerplate was not reported.
+    pub skipped_common_windows: usize,
+}
+
 /// Finds all duplicate code regions across the given files.
 ///
 /// Orchestrates the full rolling hash pipeline:
 /// 1. Register files in the FileRegistry
 /// 2. Compute rolling hash blocks for each file
-/// 3. Group blocks by hash to find duplicates
+/// 3. Group blocks by hash to find duplicates, dropping over-common windows
 /// 4. Extract match pairs and merge consecutive runs
 /// 5. Consolidate pairwise regions into multi-file groups
 ///
-/// Returns the file registry (for path lookups) and the duplicate groups.
-///
 /// Note: This runs single-threaded. For very large codebases, steps 1-2
 /// could be parallelized per-file with rayon, though I/O dominates in practice.
-pub fn find_duplicates(
-    files: &[FileDescription],
-    min_match: usize,
-) -> (FileRegistry, Vec<DuplicateGroup>) {
+pub fn find_duplicates(files: &[FileDescription], min_match: usize) -> DuplicateReport {
     let mut registry = FileRegistry::new();
     let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
 
@@ -378,12 +404,18 @@ pub fn find_duplicates(
     }
 
     if all_blocks.is_empty() {
-        return (registry, Vec::new());
+        return DuplicateReport {
+            groups: Vec::new(),
+            skipped_common_windows: 0,
+        };
     }
 
-    let groups = group_blocks(all_blocks);
+    let (groups, skipped_common_windows) = group_blocks(all_blocks);
     if groups.is_empty() {
-        return (registry, Vec::new());
+        return DuplicateReport {
+            groups: Vec::new(),
+            skipped_common_windows,
+        };
     }
 
     let pairs = extract_match_pairs(&groups);
@@ -400,9 +432,10 @@ pub fn find_duplicates(
         }
     });
 
-    let duplicate_groups = consolidate_regions(regions, &registry);
-
-    (registry, duplicate_groups)
+    DuplicateReport {
+        groups: consolidate_regions(regions, &registry),
+        skipped_common_windows,
+    }
 }
 
 /// A location key: (file_num, start, end) identifying a specific code region.
@@ -636,12 +669,54 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));
         all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         assert_eq!(groups.len(), 1);
         let group = groups.values().next().unwrap();
         assert_eq!(group.len(), 2);
         assert_eq!(group[0].file_num, 0);
         assert_eq!(group[1].file_num, 1);
+    }
+
+    #[test]
+    fn test_group_blocks_drops_over_common_windows() {
+        // One window repeated MAX_BLOCKS_PER_HASH + 1 times must be dropped
+        // whole, and counted, rather than generating a quadratic pair fan-out.
+        let block: Vec<u64> = vec![10, 20, 30, 40, 50];
+        let reps = MAX_BLOCKS_PER_HASH + 1;
+        let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
+        for file_num in 0..reps {
+            all_blocks.extend(compute_rolling_hashes(&block, file_num, 5));
+        }
+
+        let (groups, skipped) = group_blocks(all_blocks);
+        assert!(groups.is_empty(), "over-common window must not be kept");
+        assert_eq!(skipped, 1);
+    }
+
+    #[test]
+    fn test_group_blocks_keeps_window_at_exactly_the_cap() {
+        let block: Vec<u64> = vec![10, 20, 30, 40, 50];
+        let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
+        for file_num in 0..MAX_BLOCKS_PER_HASH {
+            all_blocks.extend(compute_rolling_hashes(&block, file_num, 5));
+        }
+
+        let (groups, skipped) = group_blocks(all_blocks);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups.values().next().unwrap().len(), MAX_BLOCKS_PER_HASH);
+        assert_eq!(skipped, 0);
+    }
+
+    #[test]
+    fn test_find_duplicates_reports_skipped_windows() {
+        let block: Vec<u64> = vec![10, 20, 30, 40, 50];
+        let files: Vec<FileDescription> = (0..=MAX_BLOCKS_PER_HASH)
+            .map(|i| make_file_desc(&format!("f{i}.rs"), block.clone()))
+            .collect();
+
+        let report = find_duplicates(&files, 5);
+        assert!(report.groups.is_empty());
+        assert_eq!(report.skipped_common_windows, 1);
     }
 
     #[test]
@@ -652,7 +727,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&hashes_a, 0, 5));
         all_blocks.extend(compute_rolling_hashes(&hashes_b, 1, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         assert!(groups.is_empty());
     }
 
@@ -664,7 +739,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));
         all_blocks.extend(compute_rolling_hashes(&shared, 2, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         assert_eq!(groups.len(), 1);
         let group = groups.values().next().unwrap();
         assert_eq!(group.len(), 3);
@@ -682,7 +757,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&shared_b, 2, 5));
         all_blocks.extend(compute_rolling_hashes(&shared_b, 3, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         assert_eq!(groups.len(), 2);
     }
 
@@ -697,7 +772,7 @@ mod tests {
         reg.register(PathBuf::from("a.rs"));
         reg.register(PathBuf::from("b.rs"));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         let dup_groups = blocks_to_duplicate_groups(&groups, &reg, 5);
         assert_eq!(dup_groups.len(), 1);
         assert_eq!(dup_groups[0].line_count, 5);
@@ -724,7 +799,7 @@ mod tests {
         reg.register(PathBuf::from("c.rs"));
         reg.register(PathBuf::from("d.rs"));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         let dup_groups = blocks_to_duplicate_groups(&groups, &reg, 5);
         assert_eq!(dup_groups.len(), 2);
         // Both have same line_count=5, so sorted by first location
@@ -752,7 +827,7 @@ mod tests {
         let f2 = make_file_desc("b.rs", vec![10, 20, 30, 40, 50]);
         let files = vec![f1, f2];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].line_count, 5);
         assert_eq!(groups[0].locations.len(), 2);
@@ -766,7 +841,7 @@ mod tests {
         let f2 = make_file_desc("b.rs", shared);
         let files = vec![f1, f2];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].line_count, 8);
     }
@@ -777,7 +852,7 @@ mod tests {
         let f2 = make_file_desc("b.rs", vec![6, 7, 8, 9, 10]);
         let files = vec![f1, f2];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert!(groups.is_empty());
     }
 
@@ -795,7 +870,7 @@ mod tests {
         let hash2 = expected_window_hash(&[10, 20, 30, 300, 400]);
         assert_ne!(hash1, hash2, "Test setup: block hashes must differ");
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert!(groups.is_empty());
     }
 
@@ -807,7 +882,7 @@ mod tests {
         let f3 = make_file_desc("c.rs", shared);
         let files = vec![f1, f2, f3];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].locations.len(), 3);
     }
@@ -818,7 +893,7 @@ mod tests {
         let f1 = make_file_desc("a.rs", vec![10, 20, 30, 40, 50, 99, 10, 20, 30, 40, 50]);
         let files = vec![f1];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert!(!groups.is_empty());
         // Should have a group with 2 locations, both in a.rs
         let group = &groups[0];
@@ -833,7 +908,7 @@ mod tests {
         let f2 = make_file_desc("short.rs", vec![10, 20]); // too short
         let files = vec![f1, f2];
 
-        let (_reg, groups) = find_duplicates(&files, 5);
+        let groups = find_duplicates(&files, 5).groups;
         assert!(groups.is_empty());
     }
 
@@ -1020,7 +1095,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));
         all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         let pairs = extract_match_pairs(&groups);
 
         // One pair: (file 0, file 1, offset 0), with start position [0]
@@ -1042,7 +1117,7 @@ mod tests {
         all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));
         all_blocks.extend(compute_rolling_hashes(&shared, 2, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         let pairs = extract_match_pairs(&groups);
 
         // Three pairs: (0,1), (0,2), (1,2)
@@ -1071,7 +1146,7 @@ mod tests {
         let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
         all_blocks.extend(compute_rolling_hashes(&hashes, 0, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         let pairs = extract_match_pairs(&groups);
 
         // Should have a self-pair with file_a == file_b == 0
@@ -1087,7 +1162,7 @@ mod tests {
         let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
         all_blocks.extend(compute_rolling_hashes(&hashes, 0, 5));
 
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         // The window hash of (10,20,30,40,50) appears at positions 0 and 6
         assert!(!groups.is_empty());
         let matching_group = groups
@@ -1116,7 +1191,7 @@ mod tests {
         let mut all_blocks: Vec<BlockDescriptor> = Vec::new();
         all_blocks.extend(blocks_orig);
         all_blocks.extend(blocks_perm);
-        let groups = group_blocks(all_blocks);
+        let (groups, _skipped) = group_blocks(all_blocks);
         assert!(
             groups.is_empty(),
             "Permuted lines should not be grouped as duplicates"
@@ -1144,7 +1219,7 @@ mod tests {
 
         let f1 = make_file_desc("a.rs", original);
         let f2 = make_file_desc("b.rs", permuted);
-        let (_reg, groups) = find_duplicates(&[f1, f2], 65);
+        let groups = find_duplicates(&[f1, f2], 65).groups;
         assert!(groups.is_empty(), "permuted files are not duplicates");
     }
 
