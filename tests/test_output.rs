@@ -142,6 +142,38 @@ fn test_format_text_multiple_results_grouped() {
 }
 
 #[test]
+fn test_format_text_self_duplication_counts_one_file() {
+    // Two locations in the same file is one file, not two.
+    let groups = vec![make_group(5, vec![("a.rs", 0, 5), ("a.rs", 8, 13)], None)];
+    let output = format_text(&groups, false, 1);
+    assert!(
+        output.contains("5 lines duplicated across 1 file (2 locations)"),
+        "got: {output}"
+    );
+}
+
+#[test]
+fn test_summary_does_not_double_count_overlapping_groups() {
+    // A long a/b duplicate and the shorter a/b/c duplicate nested inside it
+    // cover overlapping source lines; each line counts once.
+    let groups = vec![
+        make_group(8, vec![("a.rs", 0, 8), ("b.rs", 0, 8)], None),
+        make_group(
+            6,
+            vec![("a.rs", 0, 6), ("b.rs", 0, 6), ("c.rs", 0, 6)],
+            None,
+        ),
+    ];
+
+    // a.rs 0..8 and b.rs 0..8 and c.rs 0..6 = 8 + 8 + 6 = 22 distinct lines.
+    let text = format_text(&groups, false, 3);
+    assert!(text.contains("22 duplicated lines"), "got: {text}");
+
+    let parsed: serde_json::Value = serde_json::from_str(&format_json(&groups, false, 3)).unwrap();
+    assert_eq!(parsed["summary"]["total_duplicate_lines"], 22);
+}
+
+#[test]
 fn test_format_json_multiple_matches_same_pair() {
     let groups = vec![
         make_group(

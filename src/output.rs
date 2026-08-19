@@ -1,10 +1,40 @@
 //! Output formatting for duplicate detection results.
 
 use std::fmt::Write;
+use std::path::Path;
 
+use rustc_hash::FxHashSet;
 use serde::Serialize;
 
 use crate::rolling_hash::DuplicateGroup;
+
+/// Counts the distinct source lines covered by any group.
+///
+/// Groups may overlap — a long duplicate between two files and a shorter one
+/// spanning three both cover the same opening lines — so summing `line_count`
+/// over groups reports the same source line more than once.
+fn distinct_duplicate_lines(groups: &[DuplicateGroup]) -> usize {
+    let mut seen: FxHashSet<(&Path, usize)> = FxHashSet::default();
+    for group in groups {
+        for (path, start, end) in &group.locations {
+            seen.extend((*start..*end).map(|line| (path.as_path(), line)));
+        }
+    }
+    seen.len()
+}
+
+/// Counts the distinct files a group touches.
+///
+/// A group can list several locations in one file (self-duplication), so the
+/// location count is not a file count.
+fn distinct_files(group: &DuplicateGroup) -> usize {
+    group
+        .locations
+        .iter()
+        .map(|(path, _, _)| path.as_path())
+        .collect::<FxHashSet<&Path>>()
+        .len()
+}
 
 /// Location within a duplicate group, for JSON output.
 #[derive(Serialize)]
@@ -28,6 +58,8 @@ pub struct GroupInfo {
 pub struct Summary {
     pub files_analyzed: usize,
     pub duplicate_groups: usize,
+    /// Distinct source lines covered by at least one group. Groups can
+    /// overlap, so this is not the sum of their `lines` fields.
     pub total_duplicate_lines: usize,
 }
 
@@ -50,15 +82,14 @@ pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
 
     output.push_str("=== Duplicate Code Found ===\n\n");
 
-    let mut total_duplicate_lines = 0usize;
-
     for group in groups {
-        total_duplicate_lines += group.line_count;
-
+        let file_count = distinct_files(group);
         let _ = writeln!(
             output,
-            "{} lines duplicated across {} files:",
+            "{} lines duplicated across {} {} ({} locations):",
             group.line_count,
+            file_count,
+            if file_count == 1 { "file" } else { "files" },
             group.locations.len(),
         );
 
@@ -79,10 +110,9 @@ pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
 
     let _ = writeln!(
         output,
-        "Summary: {} files analyzed, {} duplicate groups ({} lines)",
-        files_count,
+        "Summary: {files_count} files analyzed, {} duplicate groups ({} duplicated lines)",
         groups.len(),
-        total_duplicate_lines,
+        distinct_duplicate_lines(groups),
     );
 
     output
@@ -90,13 +120,9 @@ pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
 
 /// Format results as JSON.
 pub fn format_json(groups: &[DuplicateGroup], verbose: bool, files_count: usize) -> String {
-    let mut total_duplicate_lines = 0usize;
-
     let duplicates: Vec<GroupInfo> = groups
         .iter()
         .map(|group| {
-            total_duplicate_lines += group.line_count;
-
             let locations: Vec<LocationInfo> = group
                 .locations
                 .iter()
@@ -122,7 +148,7 @@ pub fn format_json(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
         summary: Summary {
             files_analyzed: files_count,
             duplicate_groups: duplicates.len(),
-            total_duplicate_lines,
+            total_duplicate_lines: distinct_duplicate_lines(groups),
         },
         duplicates,
     };
