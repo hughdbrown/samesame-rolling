@@ -55,5 +55,5 @@ pub fn read_lines(path: &Path) -> Result<Vec<String>> {
     })?;
 
     let text = String::from_utf8_lossy(&content);
-    Ok(text.lines().map(|line| line.to_string()).collect())
+    Ok(text.lines().map(String::from).collect())
 }

@@ -54,18 +54,11 @@ pub fn scan_glob(pattern: &str) -> Result<Vec<PathBuf>> {
 
     let mut files = Vec::new();
 
-    for entry in entries {
-        match entry {
-            Ok(path) => {
-                // Skip symlinks, directories, and hidden files
-                if path.is_file() && !is_symlink(&path) && !is_hidden(&path) {
-                    files.push(path);
-                }
-            }
-            Err(_) => {
-                // Skip entries we can't read
-                continue;
-            }
+    // Entries that can't be read are skipped.
+    for path in entries.flatten() {
+        // Skip symlinks, directories, and hidden files
+        if path.is_file() && !is_symlink(&path) && !is_hidden(&path) {
+            files.push(path);
         }
     }
 
@@ -75,16 +68,14 @@ pub fn scan_glob(pattern: &str) -> Result<Vec<PathBuf>> {
 /// Check if a path is a symlink.
 pub fn is_symlink(path: &Path) -> bool {
     path.symlink_metadata()
-        .map(|m| m.file_type().is_symlink())
-        .unwrap_or(false)
+        .is_ok_and(|m| m.file_type().is_symlink())
 }
 
 /// Check if a path is hidden (starts with .).
 pub fn is_hidden(path: &Path) -> bool {
     path.file_name()
         .and_then(|n| n.to_str())
-        .map(|n| n.starts_with('.'))
-        .unwrap_or(false)
+        .is_some_and(|n| n.starts_with('.'))
 }
 
 /// Remove duplicate paths, keeping first occurrence.

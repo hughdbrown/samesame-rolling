@@ -10,7 +10,7 @@ fn test_file_read_error_display() {
         path: PathBuf::from("/some/path/file.rs"),
         source: IoError::new(ErrorKind::NotFound, "file not found"),
     };
-    let msg = format!("{}", err);
+    let msg = format!("{err}");
     assert!(msg.contains("/some/path/file.rs"));
     assert!(msg.contains("file not found"));
 }
@@ -18,7 +18,7 @@ fn test_file_read_error_display() {
 #[test]
 fn test_no_files_found_error_display() {
     let err = SameError::NoFilesFound;
-    let msg = format!("{}", err);
+    let msg = format!("{err}");
     assert!(msg.contains("No files found"));
 }
 
@@ -28,7 +28,7 @@ fn test_invalid_glob_error_display() {
         pattern: "**[invalid".to_string(),
         message: "unclosed bracket".to_string(),
     };
-    let msg = format!("{}", err);
+    let msg = format!("{err}");
     assert!(msg.contains("**[invalid"));
     assert!(msg.contains("unclosed bracket"));
 }
@@ -36,6 +36,6 @@ fn test_invalid_glob_error_display() {
 #[test]
 fn test_error_debug() {
     let err = SameError::NoFilesFound;
-    let debug = format!("{:?}", err);
+    let debug = format!("{err:?}");
     assert!(debug.contains("NoFilesFound"));
 }

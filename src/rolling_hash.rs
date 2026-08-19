@@ -175,7 +175,7 @@ pub(crate) fn group_blocks(
     blocks: Vec<BlockDescriptor>,
 ) -> (FxHashMap<u64, Vec<BlockDescriptor>>, usize) {
     let mut groups: FxHashMap<u64, Vec<BlockDescriptor>> =
-        FxHashMap::with_capacity_and_hasher(blocks.len(), FxBuildHasher::default());
+        FxHashMap::with_capacity_and_hasher(blocks.len(), FxBuildHasher);
     for block in blocks {
         groups.entry(block.hash).or_default().push(block);
     }
@@ -211,7 +211,7 @@ fn extract_match_pairs(
     groups: &FxHashMap<u64, Vec<BlockDescriptor>>,
 ) -> FxHashMap<MatchPairKey, Vec<usize>> {
     let mut pairs: FxHashMap<MatchPairKey, Vec<usize>> =
-        FxHashMap::with_capacity_and_hasher(groups.len(), Default::default());
+        FxHashMap::with_capacity_and_hasher(groups.len(), FxBuildHasher);
 
     for blocks in groups.values() {
         for i in 0..blocks.len() {
@@ -222,13 +222,14 @@ fn extract_match_pairs(
                     (&blocks[j], &blocks[i])
                 };
 
+                let start_a = a.start as usize;
                 let key = MatchPairKey {
                     file_a: a.file_num as usize,
                     file_b: b.file_num as usize,
-                    offset: b.start as isize - a.start as isize,
+                    offset: (b.start as usize).wrapping_sub(start_a) as isize,
                 };
 
-                pairs.entry(key).or_default().push(a.start as usize);
+                pairs.entry(key).or_default().push(start_a);
             }
         }
     }
@@ -262,43 +263,35 @@ fn merge_consecutive_runs(
         sorted_starts.sort_unstable();
         sorted_starts.dedup();
 
-        if sorted_starts.is_empty() {
+        let Some((&first, rest)) = sorted_starts.split_first() else {
             continue;
-        }
+        };
+
+        let mut emit = |run_start: usize, run_end: usize| {
+            let run_len = run_end - run_start + 1;
+            regions.push(MergedRegion {
+                file_a: key.file_a,
+                start_a: run_start,
+                file_b: key.file_b,
+                start_b: run_start.wrapping_add_signed(key.offset),
+                line_count: min_match + run_len - 1,
+            });
+        };
 
         // Find maximal runs of consecutive integers
-        let mut run_start: usize = sorted_starts[0];
-        let mut run_end: usize = sorted_starts[0];
+        let mut run_start = first;
+        let mut run_end = first;
 
-        for &s in &sorted_starts[1..] {
+        for &s in rest {
             if s == run_end + 1 {
                 run_end = s;
             } else {
-                // Emit the current run
-                let run_len: usize = run_end - run_start + 1;
-                let line_count: usize = min_match + run_len - 1;
-                regions.push(MergedRegion {
-                    file_a: key.file_a,
-                    start_a: run_start,
-                    file_b: key.file_b,
-                    start_b: (run_start as isize + key.offset) as usize,
-                    line_count,
-                });
+                emit(run_start, run_end);
                 run_start = s;
                 run_end = s;
             }
         }
-
-        // Emit the final run
-        let run_len: usize = run_end - run_start + 1;
-        let line_count: usize = min_match + run_len - 1;
-        regions.push(MergedRegion {
-            file_a: key.file_a,
-            start_a: run_start,
-            file_b: key.file_b,
-            start_b: (run_start as isize + key.offset) as usize,
-            line_count,
-        });
+        emit(run_start, run_end);
     }
 
     regions
@@ -370,7 +363,7 @@ pub fn find_duplicates(files: &[FileDescription], min_match: usize) -> Duplicate
     });
 
     DuplicateReport {
-        groups: consolidate_regions(regions, &registry),
+        groups: consolidate_regions(&regions, &registry),
         skipped_common_windows,
     }
 }
@@ -378,19 +371,28 @@ pub fn find_duplicates(files: &[FileDescription], min_match: usize) -> Duplicate
 /// A location key: (file_num, start, end) identifying a specific code region.
 type LocationKey = (usize, usize, usize);
 
+/// Union-find root lookup, iterative with path splitting.
+fn find(parent: &mut [usize], mut x: usize) -> usize {
+    while parent[x] != x {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+    }
+    x
+}
+
 /// Consolidates pairwise MergedRegions into multi-file DuplicateGroups.
 ///
 /// Two MergedRegions are grouped together if they share a common
 /// (file, start, end) location. This handles cases where 3+ files
 /// share the same duplicate region.
-fn consolidate_regions(regions: Vec<MergedRegion>, registry: &FileRegistry) -> Vec<DuplicateGroup> {
+fn consolidate_regions(regions: &[MergedRegion], registry: &FileRegistry) -> Vec<DuplicateGroup> {
     if regions.is_empty() {
         return Vec::new();
     }
 
     // Build a map from each location to the set of regions it appears in
     let mut location_to_regions: FxHashMap<LocationKey, Vec<usize>> =
-        FxHashMap::with_capacity_and_hasher(regions.len() * 2, Default::default());
+        FxHashMap::with_capacity_and_hasher(regions.len() * 2, FxBuildHasher);
     for (idx, region) in regions.iter().enumerate() {
         let end_a: usize = region.start_a + region.line_count;
         let end_b: usize = region.start_b + region.line_count;
@@ -406,15 +408,6 @@ fn consolidate_regions(regions: Vec<MergedRegion>, registry: &FileRegistry) -> V
     // (implemented inline since we're removing the union_find module)
     let n: usize = regions.len();
     let mut parent: Vec<usize> = (0..n).collect();
-
-    // Iterative find with path compression
-    fn find(parent: &mut [usize], mut x: usize) -> usize {
-        while parent[x] != x {
-            parent[x] = parent[parent[x]]; // path splitting
-            x = parent[x];
-        }
-        x
-    }
 
     // Union regions that share a location
     for region_indices in location_to_regions.values() {
@@ -432,7 +425,7 @@ fn consolidate_regions(regions: Vec<MergedRegion>, registry: &FileRegistry) -> V
 
     // Collect regions by their root
     let mut groups_map: FxHashMap<usize, Vec<usize>> =
-        FxHashMap::with_capacity_and_hasher(regions.len(), Default::default());
+        FxHashMap::with_capacity_and_hasher(regions.len(), FxBuildHasher);
     for i in 0..n {
         let root: usize = find(&mut parent, i);
         groups_map.entry(root).or_default().push(i);
@@ -455,7 +448,7 @@ fn consolidate_regions(regions: Vec<MergedRegion>, registry: &FileRegistry) -> V
             line_count = line_count.max(region.line_count);
         }
 
-        all_locations.sort();
+        all_locations.sort_unstable();
         all_locations.dedup();
 
         let locations: Vec<(PathBuf, usize, usize)> = all_locations
@@ -803,7 +796,7 @@ mod tests {
             line_count: 7,
         }];
 
-        let groups = consolidate_regions(regions, &reg);
+        let groups = consolidate_regions(&regions, &reg);
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].line_count, 7);
         assert_eq!(groups[0].locations.len(), 2);
@@ -836,7 +829,7 @@ mod tests {
             },
         ];
 
-        let groups = consolidate_regions(regions, &reg);
+        let groups = consolidate_regions(&regions, &reg);
         // Should merge into one group with 3 locations (they share A:0-7)
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].locations.len(), 3);
@@ -869,14 +862,14 @@ mod tests {
             },
         ];
 
-        let groups = consolidate_regions(regions, &reg);
+        let groups = consolidate_regions(&regions, &reg);
         assert_eq!(groups.len(), 2);
     }
 
     #[test]
     fn test_consolidate_empty() {
         let reg = FileRegistry::new();
-        let groups = consolidate_regions(Vec::new(), &reg);
+        let groups = consolidate_regions(&[], &reg);
         assert!(groups.is_empty());
     }
 

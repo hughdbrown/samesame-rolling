@@ -72,7 +72,7 @@ pub struct JsonOutput {
 }
 
 /// Format results as human-readable text.
-pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize) -> String {
+pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_analyzed: usize) -> String {
     let mut output = String::new();
 
     if groups.is_empty() {
@@ -110,7 +110,7 @@ pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
 
     let _ = writeln!(
         output,
-        "Summary: {files_count} files analyzed, {} duplicate groups ({} duplicated lines)",
+        "Summary: {files_analyzed} files analyzed, {} duplicate groups ({} duplicated lines)",
         groups.len(),
         distinct_duplicate_lines(groups),
     );
@@ -119,7 +119,7 @@ pub fn format_text(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
 }
 
 /// Format results as JSON.
-pub fn format_json(groups: &[DuplicateGroup], verbose: bool, files_count: usize) -> String {
+pub fn format_json(groups: &[DuplicateGroup], verbose: bool, files_analyzed: usize) -> String {
     let duplicates: Vec<GroupInfo> = groups
         .iter()
         .map(|group| {
@@ -146,7 +146,7 @@ pub fn format_json(groups: &[DuplicateGroup], verbose: bool, files_count: usize)
     let output = JsonOutput {
         version: env!("CARGO_PKG_VERSION").to_string(),
         summary: Summary {
-            files_analyzed: files_count,
+            files_analyzed,
             duplicate_groups: duplicates.len(),
             total_duplicate_lines: distinct_duplicate_lines(groups),
         },

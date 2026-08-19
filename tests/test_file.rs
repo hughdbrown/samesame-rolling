@@ -28,9 +28,11 @@ fn test_hash_line_different() {
 
 #[test]
 fn test_hash_line_empty() {
-    let hash = hash_line("");
-    // Empty string should still produce a valid hash
-    assert!(hash != 0 || hash == 0); // Just verify it doesn't panic
+    // Pinned to xxh3-64's value for empty input. Blank lines are hashed like
+    // any other line, so this value participates in matching; a change here
+    // means the line hash function was swapped.
+    assert_eq!(hash_line(""), 0x2D06_8005_38D3_94C2);
+    assert_ne!(hash_line(""), hash_line(" "));
 }
 
 #[test]
@@ -197,7 +199,7 @@ fn test_read_with_tabs() -> Result<()> {
 fn test_read_blank_lines() -> Result<()> {
     let mut temp = NamedTempFile::new().unwrap();
     writeln!(temp, "line 1").unwrap();
-    writeln!(temp, "").unwrap();
+    writeln!(temp).unwrap();
     writeln!(temp, "line 3").unwrap();
 
     let desc = read_text(temp.path())?;

@@ -26,7 +26,7 @@ fn main() -> ExitCode {
             }
         }
         Err(e) => {
-            eprintln!("Error: {}", e);
+            eprintln!("Error: {e}");
             ExitCode::from(2)
         }
     }
@@ -89,7 +89,7 @@ fn run(args: &Args) -> Result<bool, SameError> {
                 }
                 Err(e) => {
                     if !args.quiet {
-                        eprintln!("Warning: {}", e);
+                        eprintln!("Warning: {e}");
                     }
                     None
                 }
@@ -138,7 +138,7 @@ fn run(args: &Args) -> Result<bool, SameError> {
         OutputFormat::Json => format_json(&groups, args.verbose, files.len()),
     };
 
-    println!("{}", output);
+    println!("{output}");
 
     Ok(has_duplicates)
 }

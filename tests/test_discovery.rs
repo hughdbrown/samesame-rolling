@@ -86,12 +86,12 @@ fn test_discover_files_explicit_paths() {
     File::create(&file1).unwrap();
     File::create(&file2).unwrap();
 
-    let files = vec![
+    let explicit_paths = vec![
         file1.to_string_lossy().to_string(),
         file2.to_string_lossy().to_string(),
     ];
 
-    let result = discover_files(&files, None, "*.rs").unwrap();
+    let result = discover_files(&explicit_paths, None, "*.rs").unwrap();
     assert_eq!(result.len(), 2);
 }
 
@@ -142,7 +142,7 @@ fn test_discover_files_skips_hidden() {
 
     // Should only find visible file
     assert_eq!(result.len(), 1);
-    assert!(result[0].file_name().unwrap().to_str().unwrap() == "visible.rs");
+    assert_eq!(result[0].file_name().unwrap(), "visible.rs");
 }
 
 #[test]
@@ -221,7 +221,7 @@ fn test_discover_files_skips_symlinks() {
 
     // Should only find real file, not symlink
     assert_eq!(result.len(), 1);
-    assert!(result[0].file_name().unwrap() == "real.rs");
+    assert_eq!(result[0].file_name().unwrap(), "real.rs");
 }
 
 #[test]
