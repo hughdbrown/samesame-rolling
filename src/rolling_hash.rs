@@ -68,7 +68,7 @@ impl FileRegistry {
 pub(crate) struct BlockDescriptor {
     /// Polynomial hash of the per-line hashes in this window (order-dependent).
     pub(crate) hash: u64,
-    /// File number from the FileRegistry.
+    /// File number from the `FileRegistry`.
     pub(crate) file_num: u32,
     /// Starting line index (0-based, inclusive).
     pub(crate) start: u32,
@@ -202,11 +202,11 @@ struct MatchPairKey {
     offset: isize,
 }
 
-/// Extracts match pairs from hash groups, grouped by (file_a, file_b, offset).
+/// Extracts match pairs from hash groups, grouped by (`file_a`, `file_b`, `offset`).
 ///
 /// For each hash group with 2+ entries, generates all pairs of matching
 /// locations. Each pair is keyed by the two file numbers and their relative
-/// offset (start_b - start_a). The value is a list of start positions in file_a.
+/// offset (`start_b` - `start_a`). The value is a list of start positions in `file_a`.
 fn extract_match_pairs(
     groups: &FxHashMap<u64, Vec<BlockDescriptor>>,
 ) -> FxHashMap<MatchPairKey, Vec<usize>> {
@@ -226,7 +226,7 @@ fn extract_match_pairs(
                 let key = MatchPairKey {
                     file_a: a.file_num as usize,
                     file_b: b.file_num as usize,
-                    offset: (b.start as usize).wrapping_sub(start_a) as isize,
+                    offset: (b.start as usize).wrapping_sub(start_a).cast_signed(),
                 };
 
                 pairs.entry(key).or_default().push(start_a);
@@ -249,7 +249,7 @@ struct MergedRegion {
 
 /// Merges consecutive match pairs into extended regions.
 ///
-/// For each (file_a, file_b, offset) group, sorts start positions,
+/// For each (`file_a`, `file_b`, `offset`) group, sorts start positions,
 /// deduplicates them, and finds maximal runs of consecutive integers.
 /// Each run of length L represents a duplicate of `min_match + L - 1` lines.
 fn merge_consecutive_runs(
@@ -310,7 +310,7 @@ pub struct DuplicateReport {
 /// Finds all duplicate code regions across the given files.
 ///
 /// Orchestrates the full rolling hash pipeline:
-/// 1. Register files in the FileRegistry
+/// 1. Register files in the `FileRegistry`
 /// 2. Compute rolling hash blocks for each file
 /// 3. Group blocks by hash to find duplicates, dropping over-common windows
 /// 4. Extract match pairs and merge consecutive runs
@@ -368,7 +368,7 @@ pub fn find_duplicates(files: &[FileDescription], min_match: usize) -> Duplicate
     }
 }
 
-/// A location key: (file_num, start, end) identifying a specific code region.
+/// A location key: (`file_num`, `start`, `end`) identifying a specific code region.
 type LocationKey = (usize, usize, usize);
 
 /// Union-find root lookup, iterative with path splitting.
@@ -380,9 +380,9 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     x
 }
 
-/// Consolidates pairwise MergedRegions into multi-file DuplicateGroups.
+/// Consolidates pairwise `MergedRegion`s into multi-file `DuplicateGroup`s.
 ///
-/// Two MergedRegions are grouped together if they share a common
+/// Two `MergedRegion`s are grouped together if they share a common
 /// (file, start, end) location. This handles cases where 3+ files
 /// share the same duplicate region.
 fn consolidate_regions(regions: &[MergedRegion], registry: &FileRegistry) -> Vec<DuplicateGroup> {

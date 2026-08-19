@@ -14,7 +14,7 @@ test:
     cargo test
 
 clippy:
-    cargo clippy -- -D warnings
+    cargo clippy --all-targets -- -D warnings
 
 fmt:
     cargo fmt
@@ -37,7 +37,7 @@ install: release
 
 publish-check:
     cargo check --release
-    cargo clippy --release -- -D warnings
+    cargo clippy --release --all-targets -- -D warnings
     cargo fmt --check
     cargo test --release
     cargo publish --dry-run

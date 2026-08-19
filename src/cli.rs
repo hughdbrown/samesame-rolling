@@ -3,7 +3,7 @@
 use clap::{Parser, ValueEnum};
 use regex::Regex;
 
-/// Parse and validate min_match value (must be at least 1).
+/// Parse and validate `min_match` value (must be at least 1).
 fn min_match_parser(s: &str) -> Result<usize, String> {
     let value: usize = s
         .parse()

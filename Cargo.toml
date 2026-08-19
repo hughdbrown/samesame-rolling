@@ -17,6 +17,15 @@ include = [
     "LICENSE",
 ]
 
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# The lib target is internal to the samesame binary, not published API.
+# Documenting error and panic conditions on internal helpers, and marking every
+# accessor #[must_use], is noise rather than safety.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 rayon = "1.10"

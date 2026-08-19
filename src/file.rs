@@ -47,7 +47,7 @@ pub fn read_file_if_text(path: &Path) -> Result<Option<FileDescription>> {
 ///
 /// Used at output time for `--verbose` and `--regex` paths, which only
 /// need line content for the small subset of files that contain matches.
-/// Non-UTF-8 bytes are handled with lossy conversion (same as read_file_if_text).
+/// Non-UTF-8 bytes are handled with lossy conversion (same as `read_file_if_text`).
 pub fn read_lines(path: &Path) -> Result<Vec<String>> {
     let content = std::fs::read(path).map_err(|e| SameError::FileRead {
         path: path.to_path_buf(),
