@@ -9,6 +9,14 @@ cargo install samesame-rolling
 samesame -d . -g "**/*.rs" -m 8
 ```
 
+## Videos
+
+Three short videos, one per use case. Click a poster to open the video.
+
+| Speed | Refactoring | CI gate |
+| :---: | :---: | :---: |
+| [![Speed](brag-output/speed/brag.jpg)](brag-output/speed/brag.mp4) | [![Refactoring](brag-output/refactor/brag.jpg)](brag-output/refactor/brag.mp4) | [![CI gate](brag-output/ci/brag.jpg)](brag-output/ci/brag.mp4) |
+
 ## How it finds duplicate blocks
 
 The pipeline is a hash-and-compare in five steps:
