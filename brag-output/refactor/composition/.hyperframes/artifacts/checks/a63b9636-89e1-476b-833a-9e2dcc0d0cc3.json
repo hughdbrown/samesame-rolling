@@ -1,0 +1,1445 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s1\"> is a timeline element that contains nested <div id=\"s1-in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s2\"> is a timeline element that contains nested <div id=\"s2-in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s3\"> is a timeline element that contains nested <div id=\"s3-in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s4\"> is a timeline element that contains nested <div id=\"s4-in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s4",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<section id=\"s5\"> is a timeline element that contains nested <div id=\"s5-in\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#s5",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hughbrown/workspace/hughdbrown/rust/samesame-rolling/brag-output/refactor/composition/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <section id=\"s5\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 11,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx1\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx2\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx3\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx4\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx5\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx6\" is 0.25s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.25s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx7\" is 0.01s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.01s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx8\" is 0.19s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx9\" is 0.14s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.14s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx10\" is 0.15s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.15s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx11\" is 0.19s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.19s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "22.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 3,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "warning",
+        "time": 12.721,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 197.01,
+          "top": 425.5,
+          "right": 915.21,
+          "bottom": 453.5,
+          "width": 718.2,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+        "text": "all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 197.01,
+          "y": 425.5,
+          "width": 718.2,
+          "height": 28
+        },
+        "firstSeen": 12.721,
+        "lastSeen": 12.846,
+        "occurrences": 2,
+        "heldMs": 125,
+        "times": [
+          12.721,
+          12.846
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "warning",
+        "time": 12.721,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 197.01,
+          "top": 462.25,
+          "right": 915.21,
+          "bottom": 490.25,
+          "width": 718.2,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+        "text": "all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 197.01,
+          "y": 462.25,
+          "width": 718.2,
+          "height": 28
+        },
+        "firstSeen": 12.721,
+        "lastSeen": 12.846,
+        "occurrences": 2,
+        "heldMs": 125,
+        "times": [
+          12.721,
+          12.846
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "warning",
+        "time": 12.721,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 197.01,
+          "top": 499,
+          "right": 915.21,
+          "bottom": 527,
+          "width": 718.2,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+        "text": "all_blocks.extend(compute_rolling_hashes(&shared, 2, 5));",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 197.01,
+          "y": 499,
+          "width": 718.2,
+          "height": 28
+        },
+        "firstSeen": 12.721,
+        "lastSeen": 12.846,
+        "occurrences": 2,
+        "heldMs": 125,
+        "times": [
+          12.721,
+          12.846
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 12.846,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 245.64,
+          "top": 352,
+          "right": 850.45,
+          "bottom": 380,
+          "width": 604.81,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "text": "let shared: Vec<u64> = vec![10, 20, 30, 40, 50];",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 245.64,
+          "y": 352,
+          "width": 604.81,
+          "height": 28
+        },
+        "firstSeen": 12.846,
+        "lastSeen": 12.846,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.846
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 12.846,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 245.64,
+          "top": 388.75,
+          "right": 926.04,
+          "bottom": 416.75,
+          "width": 680.4,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "text": "let mut all_blocks: Vec<BlockDescriptor> = Vec::new();",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 245.64,
+          "y": 388.75,
+          "width": 680.4,
+          "height": 28
+        },
+        "firstSeen": 12.846,
+        "lastSeen": 12.846,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.846
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 12.846,
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 245.64,
+          "top": 572.5,
+          "right": 875.64,
+          "bottom": 600.5,
+          "width": 630,
+          "height": 28
+        },
+        "containerSelector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(1)",
+        "text": "let (groups, _skipped) = group_blocks(all_blocks);",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 245.64,
+          "y": 572.5,
+          "width": 630,
+          "height": 28
+        },
+        "firstSeen": 12.846,
+        "lastSeen": 12.846,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.846
+        ]
+      }
+    ],
+    "duration": 22.2,
+    "samples": [
+      1.233,
+      3.7,
+      6.167,
+      8.633,
+      11.1,
+      13.567,
+      16.033,
+      18.5,
+      20.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 6,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 14,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "656",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 348,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "657",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 384.75,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "658",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 421.5,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "659",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 458.25,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "660",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 495,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "661",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 531.75,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "662",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 134,
+          "y": 568.5,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "984",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 348,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "985",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 384.75,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "986",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 421.5,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "987",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 458.25,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "988",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 495,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "989",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 531.75,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.79:1; WCAG AA requires 4.5:1.",
+        "text": "990",
+        "fg": "rgb(111,119,131)",
+        "bg": "rgb(59,50,33)",
+        "ratio": 2.79,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(149,155,164)",
+        "large": false,
+        "selector": "div > section:nth-of-type(3) > div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1004,
+          "y": 568.5,
+          "width": 62,
+          "height": 36.75
+        },
+        "time": 11.1,
+        "times": [
+          11.1
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      1.233,
+      6.167,
+      11.1,
+      16.033,
+      20.967
+    ],
+    "checked": 55,
+    "passed": 41
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"src/rolling_hash.rs lines 984-990\" (7 words) is on screen 1.54 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "src/rolling_hash.rs lines 984-990",
+        "selector": "#s2-o4",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 228,
+          "y": 891.5,
+          "width": 648,
+          "height": 39
+        },
+        "time": 6.868,
+        "words": 7,
+        "seconds": 1.535,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 6.61,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.735,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.984,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 7.109,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 7.234,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 7.358,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 7.982,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 8.107,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 8.231,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 8.356,
+            "opacity": 0.9,
+            "heightPx": 39
+          },
+          {
+            "time": 8.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.606,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.73,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 30 text elements stay under it for 0.5 s or more, the smallest \"656\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "656",
+        "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 135.58,
+          "y": 352,
+          "width": 37.82,
+          "height": 28
+        },
+        "time": 8.606,
+        "times": [
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.606,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73,
+          8.73
+        ],
+        "fontPx": 21,
+        "floorPx": 28,
+        "seconds": 6.735,
+        "elements": [
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "656",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "let shared: Vec<u64> = vec![10, 20, 30, 40, 50];",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "657",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "let mut all_blocks: Vec<BlockDescriptor> = Vec::new();",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "658",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "659",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "660",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 2, 5));",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "661",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(1)",
+            "text": "662",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(2)",
+            "text": "let (groups, _skipped) = group_blocks(all_blocks);",
+            "fontPx": 21,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "984",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "let shared: Vec<u64> = vec![10, 20, 30, 40, 50];",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "985",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "let mut all_blocks: Vec<BlockDescriptor> = Vec::new();",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "986",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 0, 5));",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "987",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 1, 5));",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "988",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "all_blocks.extend(compute_rolling_hashes(&shared, 2, 5));",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "989",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(1)",
+            "text": "990",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(2) > div:nth-of-type(7) > span:nth-of-type(2)",
+            "text": "let (groups, _skipped) = group_blocks(all_blocks);",
+            "fontPx": 21,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(1)",
+            "text": "src/rolling_hash.rs",
+            "fontPx": 26,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-l > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "lines 656-662",
+            "fontPx": 26,
+            "time": 8.606,
+            "seconds": 6.735
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(1)",
+            "text": "src/rolling_hash.rs",
+            "fontPx": 26,
+            "time": 8.73,
+            "seconds": 4.116
+          },
+          {
+            "selector": "#s3-r > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "lines 984-990",
+            "fontPx": 26,
+            "time": 8.73,
+            "seconds": 4.116
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"195 duplicated lines in 20 files. Your refactor list, lon...\" (11 words) is on screen 2.53 s (±0.01 s), under its 2.85 s floor: hold it about 0.5 s + 0.3 s a word (3.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "195 duplicated lines in 20 files. Your refactor list, longest first.",
+        "selector": "#s4-s",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 572.39,
+          "y": 586.07,
+          "width": 775.2000000000002,
+          "height": 102.18999999999994
+        },
+        "time": 15.87,
+        "words": 11,
+        "seconds": 2.534,
+        "floorSeconds": 2.85,
+        "measured": [
+          {
+            "time": 15.59,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.715,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.839,
+            "opacity": 0.25,
+            "heightPx": 102
+          },
+          {
+            "time": 15.964,
+            "opacity": 0.79,
+            "heightPx": 102
+          },
+          {
+            "time": 16.089,
+            "opacity": 0.97,
+            "heightPx": 102
+          },
+          {
+            "time": 16.213,
+            "opacity": 1,
+            "heightPx": 102
+          },
+          {
+            "time": 16.338,
+            "opacity": 1,
+            "heightPx": 102
+          },
+          {
+            "time": 17.96,
+            "opacity": 1,
+            "heightPx": 102
+          },
+          {
+            "time": 18.084,
+            "opacity": 1,
+            "heightPx": 102
+          },
+          {
+            "time": 18.209,
+            "opacity": 1,
+            "heightPx": 102
+          },
+          {
+            "time": 18.334,
+            "opacity": 0.9,
+            "heightPx": 102
+          },
+          {
+            "time": 18.458,
+            "opacity": 0.1,
+            "heightPx": 102
+          },
+          {
+            "time": 18.583,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.708,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 178
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

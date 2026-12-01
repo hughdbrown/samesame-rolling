@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+:root { --ground:#0e1013; --panel:#161a20; --line:#2a313b; --ink:#ece9e1; --dim:#9aa1ab; --accent:#ffb224; --ok:#4ade80; --bad:#ff7b72;
+  --font-display:"Archivo Black",sans-serif; --font-mono:"IBM Plex Mono",monospace; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+#root { position:relative; width:1920px; height:1080px; color:var(--ink); font-family:var(--font-mono); }
+#bg { position:absolute; inset:0; background:var(--ground); }
+#glow { position:absolute; inset:0; background:radial-gradient(ellipse 900px 520px at 50% 108%, rgba(255,178,36,.34), rgba(255,178,36,0) 70%); }
+.scene { position:absolute; inset:0; }
+.in { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:96px; }
+.col { display:flex; flex-direction:column; gap:36px; width:100%; }
+.center { align-items:center; text-align:center; }
+.hook { font-family:var(--font-display); font-size:104px; line-height:1.08; letter-spacing:-.02em; text-align:center; max-width:1560px; }
+.hook .a, .big .a, .mark .a { color:var(--accent); }
+.term { text-align:left; width:1560px; background:var(--panel); border:2px solid var(--line); border-radius:18px; overflow:hidden; }
+.bar { height:52px; background:#1d222a; display:flex; align-items:center; gap:12px; padding:0 22px; }
+.bar i { width:15px; height:15px; border-radius:50%; background:#3a424e; }
+.body { padding:34px 46px 40px; font-size:30px; line-height:1.55; }
+.ln { white-space:pre; }
+.ps { color:var(--accent); }
+.cmdwrap { position:relative; display:inline-block; }
+.cur { position:absolute; left:0; top:7px; width:18px; height:36px; background:var(--accent); }
+.out { color:var(--dim); }
+.out b { color:var(--ink); font-weight:600; }
+.out .a { color:var(--accent); font-weight:600; }
+.out .bad { color:var(--bad); font-weight:600; }
+.mark { font-family:var(--font-display); font-size:190px; letter-spacing:-.03em; line-height:1; }
+.tag { font-size:46px; color:var(--ink); }
+.cta { font-size:34px; color:var(--dim); border:2px solid var(--line); border-radius:14px; padding:18px 34px; background:var(--panel); }
+.big { font-family:var(--font-display); font-size:150px; line-height:1; letter-spacing:-.02em; }
+.sub { font-size:38px; color:var(--dim); line-height:1.4; }
+.sub b { color:var(--ink); font-weight:600; }
+.kicker { font-size:30px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; }
+
+.stage { position:relative; width:1700px; height:560px; }
+.panes { position:absolute; left:0; top:0; display:flex; gap:40px; }
+.pane { width:830px; background:var(--panel); border:2px solid var(--line); border-radius:16px; overflow:hidden; }
+.phead { padding:16px 26px; background:#1d222a; font-size:28px; color:var(--dim); }
+.phead .a { color:var(--accent); }
+.pcode { padding:20px 0; font-size:22px; line-height:1.7; white-space:pre; }
+.cl { display:flex; padding:0 22px; }
+.no { width:62px; color:var(--dim); flex:none; }
+.tx { color:var(--dim); }
+.msg { position:absolute; left:0; right:0; top:440px; text-align:center; font-family:var(--font-display); font-size:92px; line-height:1.1; }
+.msg .a { color:var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="22.2" data-width="1920" data-height="1080">
+      <div id="bg" data-layout-ignore></div>
+      <div id="glow" data-layout-ignore></div>
+<section id="s1" class="clip scene" data-start="0" data-duration="3.70" data-track-index="1"><div id="s1-in" class="in"><h1 class="hook"><span id="s1-a"><span class="w">You</span> <span class="w">fixed</span> <span class="w">the</span> <span class="w">bug.</span></span><br><span id="s1-b"><span class="w">Did</span> <span class="w">you</span> <span class="w">fix</span> <span class="w">its</span> <span class="w a">copy?</span></span></h1></div></section>
+<section id="s2" class="clip scene" data-start="3.7" data-duration="4.74" data-track-index="1"><div id="s2-in" class="in">
+  <div class="term" id="s2-term">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="ln"><span class="ps">$</span> <span class="cmdwrap"><span id="s2-cmd" class="cmd">samesame -g "**/*.rs" -m 6 -v</span><span id="s2-cur" class="cur"></span></span></div>
+      <div class="ln out" id="s2-o0">Found 15 duplicate groups</div>
+      <div class="ln out" id="s2-o1">&nbsp;</div>
+      <div class="ln out" id="s2-o2"><b>7 lines duplicated</b> across 1 file (2 locations):</div>
+      <div class="ln out" id="s2-o3">  src/rolling_hash.rs  <span class="a">lines 656-662</span></div>
+      <div class="ln out" id="s2-o4">  src/rolling_hash.rs  <span class="a">lines 984-990</span></div>
+    </div>
+  </div></div></section>
+<section id="s3" class="clip scene" data-start="8.44" data-duration="6.84" data-track-index="1"><div id="s3-in" class="in"><div class="col center" style="gap:44px">
+      <div class="stage"><div class="panes"><div class="pane" id="s3-l" data-layout-allow-overlap><div class="phead">src/rolling_hash.rs <span class="a">lines 656-662</span></div>
+  <div class="pcode" data-layout-ignore><div class="cl"><span class="no">656</span><span class="tx">let shared: Vec&lt;u64&gt; = vec![10, 20, 30, 40, 50];</span></div><div class="cl"><span class="no">657</span><span class="tx">let mut all_blocks: Vec&lt;BlockDescriptor&gt; = Vec::new();</span></div><div class="cl"><span class="no">658</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 0, 5));</span></div><div class="cl"><span class="no">659</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 1, 5));</span></div><div class="cl"><span class="no">660</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 2, 5));</span></div><div class="cl"><span class="no">661</span><span class="tx"> </span></div><div class="cl"><span class="no">662</span><span class="tx">let (groups, _skipped) = group_blocks(all_blocks);</span></div></div></div><div class="pane" id="s3-r" data-layout-allow-overlap><div class="phead">src/rolling_hash.rs <span class="a">lines 984-990</span></div>
+  <div class="pcode" data-layout-ignore><div class="cl"><span class="no">984</span><span class="tx">let shared: Vec&lt;u64&gt; = vec![10, 20, 30, 40, 50];</span></div><div class="cl"><span class="no">985</span><span class="tx">let mut all_blocks: Vec&lt;BlockDescriptor&gt; = Vec::new();</span></div><div class="cl"><span class="no">986</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 0, 5));</span></div><div class="cl"><span class="no">987</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 1, 5));</span></div><div class="cl"><span class="no">988</span><span class="tx">all_blocks.extend(compute_rolling_hashes(&amp;shared, 2, 5));</span></div><div class="cl"><span class="no">989</span><span class="tx"> </span></div><div class="cl"><span class="no">990</span><span class="tx">let (groups, _skipped) = group_blocks(all_blocks);</span></div></div></div></div>
+        <div class="msg" id="s3-m1"><span class="a">7</span> identical lines</div>
+        <div class="msg" id="s3-m2">Extract it <span class="a">once.</span></div></div></div></div></section>
+<section id="s4" class="clip scene" data-start="15.28" data-duration="3.16" data-track-index="1"><div id="s4-in" class="in"><div class="col center"><div class="big" id="s4-b"><span class="a">15</span> duplicate groups</div>
+      <div class="sub" id="s4-s"><b>195 duplicated lines.</b> Longest first.</div></div></div></section>
+<section id="s5" class="clip scene" data-start="18.44" data-duration="3.76" data-track-index="1"><div id="s5-in" class="in">
+  <div class="col center">
+    <div class="mark" id="s5-mark">same<span class="a">same</span></div>
+    <div class="tag" id="s5-tag"><span class="w">Find</span> <span class="w">it</span> <span class="w">once.</span> <span class="w">Fix</span> <span class="w">it</span> <span class="w">once.</span></div>
+    <div class="cta" id="s5-cta"><span class="ps">$</span> samesame -d . -m 6 -v</div>
+  </div></div></section>
+      <audio id="music" class="clip" data-start="0" data-duration="22.2" data-track-index="10" data-volume="0.32" data-fade-in="0.3" data-fade-out="1.4" src="assets/music/bed.mp3"></audio>
+<audio id="sfx1" class="clip" data-start="3.90" data-duration="0.25" data-track-index="11" data-volume="0.35" src="assets/sfx/keypress-001.wav"></audio>
+<audio id="sfx2" class="clip" data-start="4.10" data-duration="0.25" data-track-index="12" data-volume="0.35" src="assets/sfx/keypress-002.wav"></audio>
+<audio id="sfx3" class="clip" data-start="4.30" data-duration="0.25" data-track-index="13" data-volume="0.35" src="assets/sfx/keypress-003.wav"></audio>
+<audio id="sfx4" class="clip" data-start="4.50" data-duration="0.25" data-track-index="14" data-volume="0.35" src="assets/sfx/keypress-004.wav"></audio>
+<audio id="sfx5" class="clip" data-start="4.70" data-duration="0.25" data-track-index="15" data-volume="0.35" src="assets/sfx/keypress-005.wav"></audio>
+<audio id="sfx6" class="clip" data-start="4.90" data-duration="0.25" data-track-index="16" data-volume="0.35" src="assets/sfx/keypress-006.wav"></audio>
+<audio id="sfx7" class="clip" data-start="5.26" data-duration="1.2" data-track-index="17" data-volume="0.7" src="assets/sfx/click_003.ogg"></audio>
+<audio id="sfx8" class="clip" data-start="8.44" data-duration="1.2" data-track-index="18" data-volume="0.6" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+<audio id="sfx9" class="clip" data-start="10.54" data-duration="1.2" data-track-index="19" data-volume="0.6" src="assets/sfx/impactSoft_medium_002.ogg"></audio>
+<audio id="sfx10" class="clip" data-start="12.88" data-duration="1.2" data-track-index="20" data-volume="0.6" src="assets/sfx/impactSoft_medium_004.ogg"></audio>
+<audio id="sfx11" class="clip" data-start="15.28" data-duration="1.2" data-track-index="21" data-volume="0.6" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+<audio id="sfx12" class="clip" data-start="18.44" data-duration="1.2" data-track-index="22" data-volume="0.55" src="assets/sfx/impactBell_heavy_000.ogg"></audio>
+    </div>
+    <script>
+
+const tl = gsap.timeline({ paused: true });
+const CW = 18;
+const words = (sel, t, gap = 0.075) => tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: gap, ease: "power2.out" }, t);
+const land = (sel, t, o = {}) => tl.fromTo(sel, { opacity: 0, y: o.y ?? 36, x: o.x ?? 0, scale: o.s ?? 1, filter: "blur(10px)" }, { opacity: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)", duration: o.d ?? 0.55, stagger: o.stagger ?? 0, ease: "expo.out" }, t);
+const show = (sel, t) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.02 }, t);
+const out = (id, t) => tl.to("#" + id + "-in", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, t - 0.2);
+const type = (id, n, t, d) => {
+  tl.fromTo("#" + id + "-cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: d, ease: "steps(" + n + ")" }, t);
+  tl.fromTo("#" + id + "-cur", { x: 0 }, { x: n * CW, duration: d, ease: "steps(" + n + ")" }, t);
+  tl.to("#" + id + "-cur", { opacity: 0, duration: 0.02 }, t + d + 0.18);
+};
+const glowAt = (rms, total) => {
+  // audio-reactive: ground glow breathes with the bed's RMS (smoothed), nothing else pulses
+  const g = document.getElementById("glow"), p = { f: 0 };
+  tl.to(p, { f: total * 30, duration: total, ease: "none", onUpdate() {
+    const i = Math.min(rms.length - 1, Math.round(p.f));
+    const v = (rms[Math.max(0, i - 1)] + rms[i] + rms[Math.min(rms.length - 1, i + 1)]) / 3;
+    g.style.opacity = (0.35 + 0.5 * v).toFixed(3);
+  } }, 0);
+};
+
+const RMS = [0.78,0.4,0.25,0.21,0.24,0.21,0.21,0.23,0.36,0.39,0.33,0.25,0.37,0.3,0.24,0.25,0.81,0.32,0.16,0.16,0.36,0.41,0.36,0.33,0.25,0.19,0.18,0.17,0.44,0.36,0.32,0.45,0.69,0.34,0.27,0.19,0.17,0.13,0.11,0.21,0.38,0.34,0.33,0.28,0.24,0.19,0.14,0.63,0.62,0.32,0.26,0.24,0.29,0.22,0.2,0.25,0.42,0.35,0.27,0.21,0.15,0.14,0.11,0.78,0.34,0.3,0.27,0.27,0.28,0.26,0.27,0.39,0.43,0.36,0.28,0.38,0.3,0.26,0.23,0.79,0.42,0.2,0.17,0.36,0.41,0.36,0.28,0.22,0.18,0.13,0.14,0.41,0.35,0.29,0.33,0.81,0.37,0.23,0.2,0.13,0.11,0.09,0.11,0.4,0.33,0.28,0.23,0.18,0.14,0.09,0.55,0.75,0.37,0.33,0.28,0.28,0.21,0.16,0.14,0.12,0.1,0.09,0.11,0.14,0.13,0.11,0.72,0.56,0.45,0.44,0.45,0.44,0.44,0.42,0.47,0.54,0.47,0.41,0.46,0.41,0.4,0.38,0.67,0.47,0.3,0.29,0.36,0.47,0.45,0.45,0.44,0.35,0.29,0.3,0.43,0.44,0.4,0.34,0.85,0.4,0.27,0.28,0.25,0.25,0.24,0.23,0.45,0.4,0.39,0.35,0.32,0.29,0.26,0.36,0.79,0.36,0.33,0.29,0.33,0.29,0.26,0.24,0.4,0.42,0.35,0.28,0.21,0.16,0.1,0.61,0.76,0.4,0.32,0.34,0.39,0.35,0.36,0.44,0.48,0.44,0.39,0.47,0.44,0.4,0.36,0.68,0.52,0.21,0.21,0.37,0.44,0.39,0.33,0.3,0.3,0.28,0.27,0.36,0.41,0.37,0.29,0.76,0.45,0.33,0.34,0.31,0.27,0.24,0.2,0.41,0.36,0.33,0.28,0.25,0.18,0.16,0.15,0.83,0.39,0.27,0.25,0.24,0.22,0.17,0.12,0.38,0.43,0.35,0.28,0.21,0.18,0.15,0.44,0.79,0.31,0.19,0.2,0.26,0.27,0.23,0.21,0.33,0.32,0.28,0.3,0.32,0.24,0.21,0.64,0.63,0.22,0.15,0.16,0.38,0.36,0.33,0.25,0.19,0.15,0.13,0.3,0.42,0.34,0.28,0.76,0.48,0.32,0.2,0.16,0.13,0.12,0.09,0.3,0.36,0.33,0.3,0.26,0.23,0.18,0.2,0.78,0.44,0.27,0.24,0.26,0.24,0.21,0.16,0.33,0.4,0.35,0.26,0.2,0.14,0.13,0.12,0.92,0.47,0.41,0.41,0.4,0.4,0.38,0.38,0.51,0.47,0.43,0.4,0.4,0.35,0.32,0.47,0.59,0.23,0.21,0.25,0.43,0.44,0.37,0.34,0.29,0.25,0.24,0.3,0.45,0.38,0.32,0.66,0.68,0.36,0.3,0.25,0.23,0.21,0.22,0.33,0.41,0.36,0.33,0.3,0.27,0.24,0.21,0.76,0.45,0.36,0.36,0.36,0.32,0.27,0.21,0.22,0.2,0.19,0.18,0.2,0.2,0.16,0.12,0.91,0.35,0.31,0.39,0.37,0.37,0.36,0.36,0.47,0.47,0.43,0.37,0.43,0.36,0.3,0.33,0.72,0.31,0.21,0.19,0.38,0.42,0.39,0.35,0.27,0.22,0.21,0.21,0.43,0.34,0.32,0.5,0.67,0.37,0.29,0.21,0.18,0.15,0.14,0.24,0.4,0.35,0.32,0.28,0.24,0.19,0.15,0.72,0.61,0.31,0.27,0.27,0.3,0.2,0.2,0.23,0.4,0.38,0.29,0.23,0.18,0.15,0.12,0.79,0.36,0.32,0.39,0.42,0.46,0.46,0.53,0.55,0.51,0.49,0.42,0.53,0.51,0.49,0.39,0.25,0.2,0.18,0.17,0.41,0.39,0.33,0.29,0.24,0.21,0.17,0.15,0.32,0.34,0.29,0.34,0.43,0.35,0.32,0.3,0.27,0.22,0.18,0.31,0.41,0.34,0.29,0.24,0.18,0.13,0.11,0.31,0.4,0.36,0.28,0.22,0.19,0.12,0.11,0.16,0.44,0.4,0.32,0.27,0.22,0.14,0.11,0.8,0.49,0.42,0.34,0.35,0.39,0.36,0.35,0.36,0.39,0.34,0.32,0.38,0.38,0.34,0.28,0.81,0.5,0.29,0.27,0.4,0.45,0.39,0.33,0.29,0.29,0.29,0.28,0.45,0.51,0.45,0.39,0.91,0.47,0.44,0.37,0.36,0.33,0.33,0.27,0.41,0.46,0.39,0.38,0.36,0.3,0.27,0.47,0.75,0.52,0.39,0.39,0.43,0.39,0.39,0.27,0.46,0.44,0.41,0.36,0.3,0.3,0.26,0.68,0.66,0.3,0.36,0.38,0.38,0.38,0.38,0.38,0.56,0.51,0.45,0.5,0.48,0.45,0.4,0.82,0.58,0.31,0.34,0.4,0.48,0.49,0.41,0.44,0.53,0.51,0.5,0.55,0.56,0.51,0.49,0.86,0.51,0.47,0.5,0.5,0.54,0.56,0.5,0.54,0.54,0.5,0.48,0.46,0.41,0.4,0.4,0.9,0.45,0.41,0.41,0.42,0.4,0.36,0.35,0.59,0.58,0.55,0.53,0.52,0.53,0.52,0.59,0.89,0.41,0.43,0.49,0.49,0.48,0.51,0.44,0.56,0.51,0.5,0.5,0.49,0.44,0.45,0.69,0.67,0.37,0.33,0.37,0.48,0.47,0.42,0.39,0.52,0.46,0.49,0.56,0.55,0.55,0.47,0.86,0.63,0.4,0.5,0.49];
+
+words("#s1-a", 0.4); words("#s1-b", 1.59); out("s1", 3.7); // beat-grid: 1.59
+land("#s2-term", 3.7, { y: 60 }); type("s2", 29, 3.9, 1.2); // beat-locked: 3.70s
+show("#s2-o0", 5.4); show("#s2-o1", 5.6); show("#s2-o2", 5.8); show("#s2-o3", 5.95); show("#s2-o4", 6.1); // natural timing: lines must hold to be read
+out("s2", 8.44);
+land("#s3-l", 8.44, { x: -80, y: 0 }); land("#s3-r", 8.56, { x: 80, y: 0 });
+// matching lines light up pairwise (accent, not a read): 7 rows, 0.13s apart
+gsap.utils.toArray("#s3-l .cl").forEach((el, i) => {
+  const r = document.querySelectorAll("#s3-r .cl")[i];
+  tl.fromTo([el, r], { backgroundColor: "rgba(255,178,36,0)" }, { backgroundColor: "rgba(255,178,36,0.16)", duration: 0.18 }, 9.2 + i * 0.13);
+  tl.fromTo([el.querySelector(".tx"), r.querySelector(".tx")], { color: "#9aa1ab" }, { color: "#ece9e1", duration: 0.18 }, 9.2 + i * 0.13);
+});
+land("#s3-m1", 10.54, { y: 30 }); // beat-locked: 10.54s
+// beat-locked: 12.65s. the copy folds into the original, which takes the centre
+tl.to("#s3-m1", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 12.4);
+tl.to("#s3-r", { x: -870, opacity: 0, filter: "blur(10px)", duration: 0.5, ease: "power3.in" }, 12.4);
+tl.to("#s3-l", { x: 435, duration: 0.6, ease: "power2.inOut" }, 12.65);
+land("#s3-m2", 13.0, { y: 30 });
+out("s3", 15.28);
+land("#s4-b", 15.28, { y: 40 }); land("#s4-s", 15.6, { y: 20 }); out("s4", 18.44);
+land("#s5-mark", 18.44, { y: 0, s: 1.12, d: 0.6 }); words("#s5-tag", 18.96); land("#s5-cta", 19.9, { y: 20 });
+
+glowAt(RMS, 22.2);
+window.__timelines["main"] = tl;
+tl.seek(0);
+    </script>
+  </body>
+</html>

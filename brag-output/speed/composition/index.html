@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+:root { --ground:#0e1013; --panel:#161a20; --line:#2a313b; --ink:#ece9e1; --dim:#9aa1ab; --accent:#ffb224; --ok:#4ade80; --bad:#ff7b72;
+  --font-display:"Archivo Black",sans-serif; --font-mono:"IBM Plex Mono",monospace; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+#root { position:relative; width:1920px; height:1080px; color:var(--ink); font-family:var(--font-mono); }
+#bg { position:absolute; inset:0; background:var(--ground); }
+#glow { position:absolute; inset:0; background:radial-gradient(ellipse 900px 520px at 50% 108%, rgba(255,178,36,.34), rgba(255,178,36,0) 70%); }
+.scene { position:absolute; inset:0; }
+.in { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:96px; }
+.col { display:flex; flex-direction:column; gap:36px; width:100%; }
+.center { align-items:center; text-align:center; }
+.hook { font-family:var(--font-display); font-size:104px; line-height:1.08; letter-spacing:-.02em; text-align:center; max-width:1560px; }
+.hook .a, .big .a, .mark .a { color:var(--accent); }
+.term { text-align:left; width:1560px; background:var(--panel); border:2px solid var(--line); border-radius:18px; overflow:hidden; }
+.bar { height:52px; background:#1d222a; display:flex; align-items:center; gap:12px; padding:0 22px; }
+.bar i { width:15px; height:15px; border-radius:50%; background:#3a424e; }
+.body { padding:34px 46px 40px; font-size:30px; line-height:1.55; }
+.ln { white-space:pre; }
+.ps { color:var(--accent); }
+.cmdwrap { position:relative; display:inline-block; }
+.cur { position:absolute; left:0; top:7px; width:18px; height:36px; background:var(--accent); }
+.out { color:var(--dim); }
+.out b { color:var(--ink); font-weight:600; }
+.out .a { color:var(--accent); font-weight:600; }
+.out .bad { color:var(--bad); font-weight:600; }
+.mark { font-family:var(--font-display); font-size:190px; letter-spacing:-.03em; line-height:1; }
+.tag { font-size:46px; color:var(--ink); }
+.cta { font-size:34px; color:var(--dim); border:2px solid var(--line); border-radius:14px; padding:18px 34px; background:var(--panel); }
+.big { font-family:var(--font-display); font-size:150px; line-height:1; letter-spacing:-.02em; }
+.sub { font-size:38px; color:var(--dim); line-height:1.4; }
+.sub b { color:var(--ink); font-weight:600; }
+.kicker { font-size:30px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; }
+
+.trow { width:1560px; display:flex; justify-content:space-between; align-items:flex-end; }
+.timer { font-family:var(--font-display); font-size:150px; line-height:.9; color:var(--ink); }
+.timer small { font-size:70px; margin-left:8px; }
+.stats { display:flex; gap:90px; align-items:flex-end; }
+.stat { display:flex; flex-direction:column; gap:22px; align-items:flex-start; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="22.5" data-width="1920" data-height="1080">
+      <div id="bg" data-layout-ignore></div>
+      <div id="glow" data-layout-ignore></div>
+<section id="s1" class="clip scene" data-start="0" data-duration="3.55" data-track-index="1"><div id="s1-in" class="in"><h1 class="hook" id="s1-h"><span class="w">How</span> <span class="w">much</span> <span class="w">of</span> <span class="w">your</span> <span class="w">repo</span> <span class="w">is</span> <span class="w">the</span> <span class="w a">same</span> <span class="w a">code</span> <span class="w a">twice?</span></h1></div></section>
+<section id="s2" class="clip scene" data-start="3.55" data-duration="6.83" data-track-index="1"><div id="s2-in" class="in"><div class="col" style="align-items:center;gap:30px">
+      <div class="trow"><div class="kicker" id="s2-k">11,767 TypeScript files · 2.25M lines</div><div class="timer" id="s2-timer"><span id="s2-t">0.00</span><small>s</small></div></div>
+      
+  <div class="term" id="s2-term">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="ln"><span class="ps">$</span> <span class="cmdwrap"><span id="s2-cmd" class="cmd">samesame -m 25 -g '**/*.ts'</span><span id="s2-cur" class="cur"></span></span></div>
+      <div class="ln out" id="s2-o0">Found 11767 files to analyze</div>
+      <div class="ln out" id="s2-o1">Loaded 11767 text files</div>
+      <div class="ln out" id="s2-o2">Found 575 duplicate groups</div>
+      <div class="ln out" id="s2-o3">&nbsp;</div>
+      <div class="ln out" id="s2-o4">Summary: <b id="s2-n1">11767 files</b> analyzed, <b id="s2-n2">575 duplicate groups</b> (<b id="s2-n3">61757 duplicated lines</b>)</div>
+    </div>
+  </div>
+      <div class="sub" id="s2-rt">That was <b>real time</b>.</div></div></div></section>
+<section id="s3" class="clip scene" data-start="10.38" data-duration="5.44" data-track-index="1"><div id="s3-in" class="in"><div class="stats">
+      <div class="stat" id="s3-a"><div class="big">11,767</div><div class="sub">files scanned</div></div>
+      <div class="stat" id="s3-b"><div class="big">2.25M</div><div class="sub">lines of TypeScript</div></div>
+      <div class="stat" id="s3-c"><div class="big"><span class="a">0.64s</span></div><div class="sub">wall-clock</div></div></div></div></section>
+<section id="s4" class="clip scene" data-start="15.82" data-duration="2.73" data-track-index="1"><div id="s4-in" class="in"><div class="col center"><h1 class="hook" id="s4-h"><span class="w">Rolling</span> <span class="w">hash.</span><br><span class="w">One</span> <span class="w a">linear</span> <span class="w">pass.</span></h1>
+      <div class="sub" id="s4-s">xxh3 line hashes · parallel I/O with rayon</div></div></div></section>
+<section id="s5" class="clip scene" data-start="18.55" data-duration="3.95" data-track-index="1"><div id="s5-in" class="in">
+  <div class="col center">
+    <div class="mark" id="s5-mark">same<span class="a">same</span></div>
+    <div class="tag" id="s5-tag"><span class="w">Find</span> <span class="w">the</span> <span class="w">code</span> <span class="w">you</span> <span class="w">wrote</span> <span class="w">twice.</span></div>
+    <div class="cta" id="s5-cta"><span class="ps">$</span> samesame -d . -m 8</div>
+  </div></div></section>
+      <audio id="music" class="clip" data-start="0" data-duration="22.5" data-track-index="10" data-volume="0.32" data-fade-in="0.3" data-fade-out="1.4" src="assets/music/bed.mp3"></audio>
+<audio id="sfx1" class="clip" data-start="3.90" data-duration="0.25" data-track-index="11" data-volume="0.35" src="assets/sfx/keypress-001.wav"></audio>
+<audio id="sfx2" class="clip" data-start="4.08" data-duration="0.25" data-track-index="12" data-volume="0.35" src="assets/sfx/keypress-002.wav"></audio>
+<audio id="sfx3" class="clip" data-start="4.27" data-duration="0.25" data-track-index="13" data-volume="0.35" src="assets/sfx/keypress-003.wav"></audio>
+<audio id="sfx4" class="clip" data-start="4.45" data-duration="0.25" data-track-index="14" data-volume="0.35" src="assets/sfx/keypress-004.wav"></audio>
+<audio id="sfx5" class="clip" data-start="4.63" data-duration="0.25" data-track-index="15" data-volume="0.35" src="assets/sfx/keypress-005.wav"></audio>
+<audio id="sfx6" class="clip" data-start="4.82" data-duration="0.25" data-track-index="16" data-volume="0.35" src="assets/sfx/keypress-006.wav"></audio>
+<audio id="sfx7" class="clip" data-start="5.17" data-duration="1.2" data-track-index="17" data-volume="0.7" src="assets/sfx/click_003.ogg"></audio>
+<audio id="sfx8" class="clip" data-start="5.83" data-duration="1.2" data-track-index="18" data-volume="0.6" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+<audio id="sfx9" class="clip" data-start="10.50" data-duration="1.2" data-track-index="19" data-volume="0.6" src="assets/sfx/impactSoft_medium_002.ogg"></audio>
+<audio id="sfx10" class="clip" data-start="12.56" data-duration="1.2" data-track-index="20" data-volume="0.6" src="assets/sfx/impactSoft_medium_004.ogg"></audio>
+<audio id="sfx11" class="clip" data-start="15.82" data-duration="1.2" data-track-index="21" data-volume="0.6" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+<audio id="sfx12" class="clip" data-start="18.55" data-duration="1.2" data-track-index="22" data-volume="0.55" src="assets/sfx/impactBell_heavy_000.ogg"></audio>
+    </div>
+    <script>
+
+const tl = gsap.timeline({ paused: true });
+const CW = 18;
+const words = (sel, t, gap = 0.075) => tl.fromTo(sel + " .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: gap, ease: "power2.out" }, t);
+const land = (sel, t, o = {}) => tl.fromTo(sel, { opacity: 0, y: o.y ?? 36, x: o.x ?? 0, scale: o.s ?? 1, filter: "blur(10px)" }, { opacity: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)", duration: o.d ?? 0.55, stagger: o.stagger ?? 0, ease: "expo.out" }, t);
+const show = (sel, t) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.02 }, t);
+const out = (id, t) => tl.to("#" + id + "-in", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, t - 0.2);
+const type = (id, n, t, d) => {
+  tl.fromTo("#" + id + "-cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: d, ease: "steps(" + n + ")" }, t);
+  tl.fromTo("#" + id + "-cur", { x: 0 }, { x: n * CW, duration: d, ease: "steps(" + n + ")" }, t);
+  tl.to("#" + id + "-cur", { opacity: 0, duration: 0.02 }, t + d + 0.18);
+};
+const glowAt = (rms, total) => {
+  // audio-reactive: ground glow breathes with the bed's RMS (smoothed), nothing else pulses
+  const g = document.getElementById("glow"), p = { f: 0 };
+  tl.to(p, { f: total * 30, duration: total, ease: "none", onUpdate() {
+    const i = Math.min(rms.length - 1, Math.round(p.f));
+    const v = (rms[Math.max(0, i - 1)] + rms[i] + rms[Math.min(rms.length - 1, i + 1)]) / 3;
+    g.style.opacity = (0.35 + 0.5 * v).toFixed(3);
+  } }, 0);
+};
+
+const RMS = [0.78,0.69,0.52,0.58,0.6,0.5,0.63,0.53,0.5,0.23,0.07,0.04,0.03,0.02,0.01,0.01,0.34,0.76,0.58,0.57,0.63,0.48,0.59,0.49,0.48,0.34,0.09,0.05,0.06,0.58,0.57,0.46,0.46,0.4,0.11,0.03,0.03,0.53,0.31,0.1,0.28,0.49,0.42,0.44,0.41,0.31,0.12,0.04,0.04,0.78,0.55,0.52,0.52,0.4,0.17,0.05,0.18,0.59,0.6,0.57,0.54,0.52,0.51,0.49,0.49,0.57,0.54,0.52,0.54,0.47,0.48,0.48,0.45,0.33,0.31,0.16,0.07,0.04,0.04,0.02,0.02,0.11,0.82,0.65,0.57,0.57,0.53,0.48,0.5,0.44,0.35,0.15,0.07,0.04,0.51,0.54,0.52,0.52,0.58,0.16,0.07,0.03,0.27,0.19,0.08,0.03,0.6,0.62,0.56,0.52,0.47,0.26,0.07,0.04,0.54,0.69,0.59,0.53,0.48,0.44,0.28,0.14,0.38,0.64,0.59,0.6,0.61,0.57,0.59,0.43,0.24,0.69,0.43,0.42,0.41,0.36,0.36,0.41,0.4,0.45,0.28,0.1,0.05,0.04,0.03,0.02,0.02,0.46,0.66,0.63,0.59,0.65,0.44,0.45,0.43,0.39,0.25,0.1,0.06,0.11,0.56,0.54,0.52,0.43,0.43,0.12,0.04,0.09,0.51,0.18,0.08,0.16,0.56,0.43,0.39,0.42,0.23,0.09,0.04,0.06,0.67,0.54,0.52,0.47,0.34,0.11,0.03,0.2,0.55,0.54,0.53,0.52,0.5,0.47,0.47,0.48,0.76,0.66,0.56,0.52,0.58,0.5,0.24,0.05,0.29,0.25,0.08,0.05,0.04,0.03,0.02,0.01,0.36,0.83,0.62,0.56,0.56,0.59,0.59,0.54,0.49,0.31,0.12,0.06,0.04,0.52,0.47,0.52,0.49,0.67,0.18,0.08,0.05,0.5,0.62,0.57,0.39,0.62,0.57,0.51,0.49,0.51,0.39,0.18,0.1,0.55,0.69,0.64,0.6,0.56,0.48,0.25,0.15,0.48,0.63,0.62,0.61,0.59,0.53,0.29,0.14,0.32,0.71,0.65,0.72,0.63,0.54,0.67,0.49,0.58,0.49,0.24,0.17,0.07,0.07,0.05,0.04,0.15,0.74,0.62,0.71,0.53,0.55,0.62,0.49,0.56,0.43,0.19,0.1,0.07,0.18,0.56,0.67,0.55,0.61,0.52,0.28,0.13,0.21,0.33,0.27,0.16,0.41,0.56,0.43,0.5,0.46,0.24,0.12,0.16,0.29,0.78,0.59,0.61,0.53,0.47,0.32,0.25,0.24,0.6,0.58,0.57,0.56,0.54,0.51,0.5,0.47,0.68,0.56,0.62,0.62,0.6,0.55,0.54,0.43,0.37,0.26,0.09,0.07,0.05,0.03,0.02,0.02,0.44,0.8,0.68,0.67,0.61,0.59,0.56,0.46,0.33,0.23,0.11,0.08,0.05,0.61,0.53,0.58,0.59,0.67,0.25,0.09,0.06,0.2,0.12,0.06,0.15,0.57,0.62,0.6,0.6,0.55,0.28,0.29,0.28,0.69,0.73,0.67,0.66,0.61,0.54,0.3,0.25,0.49,0.62,0.67,0.64,0.61,0.61,0.56,0.39,0.37,0.67,0.7,0.59,0.65,0.51,0.47,0.54,0.48,0.45,0.17,0.06,0.04,0.04,0.03,0.03,0.2,0.63,0.76,0.66,0.73,0.54,0.56,0.59,0.43,0.36,0.16,0.09,0.07,0.29,0.75,0.6,0.63,0.63,0.41,0.18,0.08,0.14,0.39,0.19,0.07,0.48,0.55,0.57,0.58,0.46,0.16,0.1,0.08,0.32,0.79,0.67,0.62,0.55,0.29,0.28,0.26,0.37,0.59,0.61,0.57,0.55,0.55,0.57,0.58,0.5,0.74,0.57,0.65,0.64,0.59,0.57,0.5,0.16,0.33,0.19,0.07,0.04,0.05,0.03,0.02,0.02,0.6,0.78,0.56,0.6,0.59,0.53,0.54,0.56,0.45,0.26,0.11,0.06,0.08,0.55,0.53,0.53,0.54,0.69,0.18,0.08,0.05,0.36,0.18,0.06,0.14,0.68,0.65,0.64,0.62,0.53,0.3,0.27,0.21,0.65,0.64,0.62,0.66,0.64,0.42,0.26,0.2,0.43,0.64,0.62,0.61,0.59,0.61,0.6,0.56,0.62,0.95,0.64,0.66,0.6,0.58,0.6,0.47,0.5,0.17,0.03,0.02,0.01,0.01,0.01,0.01,0.26,0.84,0.63,0.57,0.53,0.47,0.53,0.48,0.42,0.22,0.03,0.01,0.01,0.4,0.61,0.54,0.71,0.72,0.54,0.27,0.16,0.13,0.34,0.09,0.03,0.2,0.53,0.57,0.51,0.48,0.33,0.07,0.02,0.45,0.71,0.56,0.58,0.48,0.33,0.09,0.03,0.02,0.62,0.59,0.57,0.56,0.54,0.54,0.53,0.52,0.73,0.57,0.59,0.6,0.58,0.56,0.55,0.52,0.25,0.04,0.01,0.01,0.01,0.01,0,0,0.91,0.71,0.59,0.58,0.63,0.58,0.54,0.52,0.22,0.04,0.02,0.01,0.01,0.61,0.57,0.52,0.68,0.88,0.33,0.2,0.1,0.32,0.14,0.04,0.02,0.48,0.54,0.52,0.51,0.44,0.21,0.14,0.1,0.77,0.67,0.64,0.59,0.64,0.5,0.19,0.12,0.44,0.5,0.49,0.45,0.47,0.47,0.45,0.45,0.77,0.66,0.42,0.51,0.43,0.37,0.46,0.35,0.38,0.26,0.06,0.03,0.02,0.01,0.01,0.01,0.3,0.88,0.71,0.64,0.61,0.57,0.58];
+
+words("#s1-h", 0.27); out("s1", 3.55);
+land("#s2-term", 3.55, { y: 60 }); land("#s2-k", 3.7, { y: 0 }); land("#s2-timer", 3.7, { y: 0 });
+type("s2", 27, 3.9, 1.1);
+// stopwatch runs 0.64s of real time: the measured wall-clock of the scan
+const sw = { v: 0 }, swEl = document.getElementById("s2-t");
+tl.fromTo(sw, { v: 0 }, { v: 0.64, duration: 0.64, ease: "none", onUpdate() { swEl.textContent = sw.v.toFixed(2); } }, 5.19);
+show("#s2-o0", 5.3); show("#s2-o1", 5.5); show("#s2-o2", 5.74); show("#s2-o3", 5.8); show("#s2-o4", 5.83);
+tl.fromTo("#s2-timer", { color: "#ece9e1" }, { color: "#ffb224", duration: 0.15 }, 5.83);
+land("#s2-rt", 6.82, { y: 20 }); // beat-grid: 6.82
+// beat-grid (every other beat, readable): 7.79, 8.73, 9.83
+["#s2-n1", "#s2-n2", "#s2-n3"].forEach((s, i) => tl.fromTo(s, { color: "#ece9e1" }, { color: "#ffb224", duration: 0.2 }, [7.79, 8.73, 9.4][i]));
+out("s2", 10.38);
+// beat-grid (every other beat): stat 1 at 10.93, stat 2 at 12.02, stat 3 at 13.11
+land("#s3-a", 10.5, { y: 50 }); land("#s3-b", 11.47, { y: 50 }); land("#s3-c", 12.56, { y: 50, s: 1.15 });
+out("s3", 15.82);
+words("#s4-h", 15.82); land("#s4-s", 16.1, { y: 16 }); out("s4", 18.55); // beat-locked: 15.82s
+land("#s5-mark", 18.55, { y: 0, s: 1.12, d: 0.6 }); words("#s5-tag", 19.1); land("#s5-cta", 19.9, { y: 20 }); // beat-locked: 18.55s
+
+glowAt(RMS, 22.5);
+window.__timelines["main"] = tl;
+tl.seek(0);
+    </script>
+  </body>
+</html>

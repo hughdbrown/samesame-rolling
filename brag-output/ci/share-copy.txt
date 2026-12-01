@@ -1,0 +1,1 @@
+Copy-paste lands one pull request at a time. samesame exits 1 when it finds duplicated code, speaks JSON, and takes about a second on 10K files. Put it in CI and fail the build before the copy ships.

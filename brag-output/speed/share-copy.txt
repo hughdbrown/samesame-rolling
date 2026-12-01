@@ -1,0 +1,1 @@
+How much of your repo is the same code twice? samesame scanned 11,767 TypeScript files (2.25M lines) in 0.64s and found 575 duplicate groups. Rolling hash, one linear pass, written in Rust.
